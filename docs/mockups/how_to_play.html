@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prismlock how to play options</title>
+<meta name="claude:search" content="Mockups of the How to Play screen for the colour code puzzle game Prismlock: today's page plus five visual versions (labelled row, picture steps, swipeable cards, console map, solved round) in phone frames. Cream handheld console look.">
+<link href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Space+Grotesk:wght@500;700&family=VT323&display=swap" rel="stylesheet">
+<style>
+  /* Colours, fonts and sizes come from lib/theme/app_theme.dart and the widgets. */
+  :root { --shell:#E4DFD2; --ink:#12152B; --print:#6b6556; --grille:#B9B3A4; --bezel:#33333D; --slot:#22263F; --shadow:#07080F;
+          --muted:#9AA3D8; --yes:#38E54D; --near:#F4F4F4; --off:#3A3D4C; --blue:#3F7DE8; --go:#E83B3B; --gold:#FFD23F; color-scheme: dark; }
+  * { box-sizing: border-box; margin: 0; min-width: 0; }
+  body { background: #0d0f1e; color: #e8eaf6; font: 500 16px/1.45 "Space Grotesk", system-ui, sans-serif; padding: 28px 16px 48px; }
+  h1, .intro { max-width: 1040px; margin: 0 auto 8px; }
+  h1 { font-size: 32px; line-height: 1.1; }
+  .intro { color: #b4bbe6; margin-bottom: 32px; }
+  .grid { max-width: 1040px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 40px 24px; justify-items: center; }
+  .v { width: 300px; } .v h2 { font-size: 20px; line-height: 1.2; }
+  .note { color: #b4bbe6; font-size: 14px; min-height: 84px; margin: 4px 0 12px; }
+  .phone { width: 300px; height: 650px; border: 9px solid #000; border-radius: 44px; overflow: hidden; background: var(--shell); color: var(--ink);
+           display: flex; flex-direction: column; justify-content: center; padding: 34px 14px 22px; font: 18px/1.08 VT323, monospace; }
+  .phone > * { flex-shrink: 0; }
+  .full { padding: 26px 14px 14px; } .full .t { margin-bottom: 8px; } .full .legend { margin-top: 10px; gap: 5px; } .full .key3 { gap: 5px; }
+  .t { font: 32px/.9 "Jersey 10", monospace; text-align: center; margin-bottom: 12px; }
+  .big { font: 24px/.95 "Jersey 10", monospace; }
+  .cap { font: 700 9px/1.3 "Space Grotesk"; letter-spacing: 1.5px; color: var(--print); }
+  .c { text-align: center; }
+
+  .scr { background: var(--ink); color: #F4F4F4; border: 6px solid var(--bezel); border-radius: 12px 12px 26px 12px; padding: 14px 12px; }
+  .row { display: flex; align-items: center; gap: var(--g, 8px); }
+  .sq { width: var(--s, 25px); }
+  .peg, .hole { width: 100%; aspect-ratio: 1; }
+  .peg { box-shadow: inset 3px 3px 0 rgba(255,255,255,.38), inset -3px -3px 0 rgba(0,0,0,.28); }
+  .hole { background: var(--slot); box-shadow: inset 2px 3px 0 var(--shadow); }
+  .sel { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .bar { height: 5px; margin-top: 4px; }
+  .quad { display: grid; grid-template-columns: repeat(2, var(--q, 9px)); gap: 3px; margin-left: auto; }
+  .quad i { height: var(--q, 9px); }
+  .exact { background: var(--yes); } .misplaced { background: var(--near); } .none { background: var(--slot); } .dead { background: var(--off); }
+
+  .key { background: var(--blue); color: #fff; border-radius: 8px; box-shadow: 0 4px 0 rgba(0,0,0,.25); font: 20px/1 "Jersey 10", monospace; display: grid; place-items: center; }
+  .round { border-radius: 50%; background: var(--go); }
+  button.key { border: 0; cursor: pointer; width: 130px; height: 40px; margin: 16px auto 0; background: var(--go); }
+  button.key:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .wheel { background: #07080F; border: 4px solid var(--bezel); border-radius: 10px; width: 52px; height: 62px; overflow: hidden; position: relative; display: flex; flex-direction: column; justify-content: center; gap: 3px; padding: 0 5px; flex: none; }
+  .wheel b { height: 20px; flex: none; box-shadow: inset 2px 2px 0 rgba(255,255,255,.38), inset -2px -2px 0 rgba(0,0,0,.28); }
+  .wheel::after { content: ""; position: absolute; left: 1px; right: 1px; top: 50%; height: 26px; margin-top: -13px; border: 2px solid var(--gold); }
+  .chip { width: 38px; height: 26px; background: var(--ink); border-radius: 5px; display: grid; place-items: center; flex: none; }
+  .chip i { width: 24px; height: 6px; }
+  .key3 { display: grid; gap: 7px; }
+  .key3 div { display: flex; align-items: center; gap: 9px; }
+
+  /* Today */
+  .panel { border: 4px solid var(--grille); border-radius: 16px; padding: 18px 14px; margin: 0 6px; background: var(--shell); }
+  .today { background: linear-gradient(rgba(0,0,0,.7), rgba(0,0,0,.7)), var(--shell); }
+  .panel p { margin-bottom: 8px; }
+
+  /* 1 labelled row */
+  .cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .cols .bar { height: 8px; margin-top: 7px; }
+  .tags { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 18px; text-align: center; line-height: .95; font-size: 17px; }
+  .tags div::before { content: ""; display: block; width: 2px; height: 14px; background: var(--ink); margin: 3px auto 5px; }
+
+  /* 2 picture steps */
+  .step { display: grid; grid-template-columns: 78px 1fr; gap: 12px; align-items: center; padding: 9px 0; border-bottom: 2px solid #cfc9ba; }
+  .pic { display: grid; place-items: center; }
+
+  /* 3 cards */
+  .cards { display: grid; }
+  .cards > div { grid-area: 1/1; visibility: hidden; display: flex; flex-direction: column; justify-content: center; }
+  .cards > .on { visibility: visible; }
+  .art { height: 210px; display: grid; place-items: center; margin-bottom: 18px; }
+  .dots { display: flex; justify-content: center; gap: 8px; margin-top: 18px; }
+  .dots i { width: 10px; height: 10px; border-radius: 3px; background: var(--grille); } .dots .on { background: var(--ink); }
+
+  /* 4 console map */
+  .map { position: relative; border: 3px solid var(--grille); border-radius: 18px; padding: 10px; width: 206px; margin: 0 auto; }
+  .n { width: 21px; height: 21px; border-radius: 50%; background: var(--gold); color: var(--ink); border: 2px solid var(--ink); font: 17px/1 "Jersey 10"; display: inline-grid; place-items: center; flex: none; }
+  .map .n { position: absolute; }
+  .legend { display: grid; gap: 7px; margin-top: 14px; }
+  .legend div { display: flex; gap: 8px; align-items: flex-start; }
+
+  /* 5 solved round */
+  .try { margin-bottom: 9px; }
+  .try .scr { padding: 9px 12px; border-radius: 10px; border-width: 4px; }
+  .try p { margin: 5px 4px 0; }
+</style>
+</head>
+<body>
+<h1>How to play: today and 5 picture versions</h1>
+<p class="intro">The rules are the same in all of them, using the game's own colours and fonts. Every light is worked out by the game's scoring rule, so the examples are correct.</p>
+<div class="grid" id="grid"></div>
+<script>
+{
+  const PEG = { R:'#E83B3B', O:'#F2911B', Y:'#F9D923', G:'#3BB54A', B:'#3F7DE8', P:'#A74BD9' };
+  // Same rule as DecoderGame.slotLights: exact first, then left to right.
+  const lights = (code, guess) => {
+    const left = {}, out = [];
+    [...code].forEach((c, i) => c === guess[i] ? out[i] = 'exact' : left[c] = (left[c] || 0) + 1);
+    [...guess].forEach((g, i) => { if (!out[i]) out[i] = left[g] > 0 ? (left[g]--, 'misplaced') : 'none'; });
+    return out;
+  };
+  const peg = c => `<div class="peg" style="background:${PEG[c]}"></div>`;
+  const quad = (l, on = true) => `<div class="quad">${on ? ['exact','misplaced','none'].flatMap(k => l.filter(x => x === k)).map(k => `<i class="${k}"></i>`).join('') : '<i class="dead"></i>'.repeat(4)}</div>`;
+  // mode 'bars' = levels 1-20, 'quad' = level 21 on.
+  const row = (code, guess, mode, style = '') => { const l = lights(code, guess);
+    return `<div class="row" style="${style}">${[...guess].map((g, i) => `<div class="sq">${peg(g)}<div class="bar ${mode === 'bars' ? l[i] : 'dead'}"></div></div>`).join('')}${quad(l, mode === 'quad')}</div>`; };
+  const empty = (sel = -1, style = '') => `<div class="row" style="${style}">${[0,1,2,3].map(i => `<div class="sq"><div class="hole ${i === sel ? 'sel' : ''}"></div><div class="bar none"></div></div>`).join('')}${quad([], false)}</div>`;
+  const wheel = (a, b, c) => `<div class="wheel">${[a,b,c].map(x => `<b style="background:${PEG[x]}"></b>`).join('')}</div>`;
+  const chip = (k, text) => `<div><span class="chip"><i class="${k}" ${k === 'none' ? 'style="outline:1px solid #4a5078"' : ''}></i></span>${text}</div>`;
+  const key3 = `<div class="key3">${chip('exact','Right colour, right spot')}${chip('misplaced','Right colour, wrong spot')}${chip('none','Not in the code')}</div>`;
+  const lr = '<div style="display:flex;gap:6px"><div class="key" style="width:36px;height:28px">L</div><div class="key" style="width:36px;height:28px">R</div></div>';
+  const go = s => `<div class="key round" style="width:${s}px;height:${s}px;font-size:${s*.45}px">GO</div>`;
+  const title = '<div class="t">HOW TO PLAY</div>', ok = '<button class="key">GOT IT</button>';
+  const CODE = 'RYGO', GUESS = 'RBOG';   // green, dark, white, white
+
+  const mark = (n, pos) => `<span class="n" style="${pos}">${n}</span>`;
+  const options = [
+    ['Today', 'All text, with two small colour chips. For comparison.', 'today', `<div class="panel">${title}
+      <p>Find the hidden code of 4 colours in 7 tries.</p><p>Swipe the wheel to pick a colour. L and R move between slots. GO checks your guess.</p>
+      <div class="key3" style="margin-bottom:8px"><div><i class="exact" style="width:10px;height:10px;outline:3px solid #12152B;margin:3px"></i>Right colour, right spot</div><div><i class="misplaced" style="width:10px;height:10px;outline:3px solid #12152B;margin:3px"></i>Right colour, wrong spot</div></div>
+      <p>Levels 1-20 light up each square. After that only the 2x2 counts. Colours get added, the free first row goes, then colours can repeat.</p>${ok}</div>`],
+
+    ['1. Labelled row', 'One big guess with each light explained right under its square. The fastest to understand, but it barely covers the controls.', '', `${title}
+      <p class="c" style="margin-bottom:12px">Crack the hidden 4 colour code in 7 tries.</p>
+      <div class="scr" style="padding:16px 12px 14px"><div class="cols">${[...GUESS].map((g,i) => `<div>${peg(g)}<div class="bar ${lights(CODE,GUESS)[i]}" ${lights(CODE,GUESS)[i]==='none'?'style="outline:1px solid #4a5078"':''}></div></div>`).join('')}</div></div>
+      <div class="tags"><div>Right spot</div><div>Not in code</div><div>Wrong spot</div><div>Wrong spot</div></div>
+      <div class="scr" style="margin-top:18px;border-radius:12px;padding:12px;--s:22px">${row(CODE,GUESS,'quad')}</div>
+      <p style="margin-top:8px">From level 21 you only get the 2x2: how many are right, but not which ones.</p>
+      <p style="margin-top:8px">Swipe to pick, L and R to move, GO to check.</p>${ok}`],
+
+    ['2. Picture steps', 'Each control is drawn beside what it does, in the order you use it. Everything on one page, but it is the fullest one.', '', `${title}
+      <div class="step"><div class="pic">${wheel('G','R','O')}</div><div><div class="big">SWIPE</div>Pick a colour for the slot.</div></div>
+      <div class="step"><div class="pic">${lr}</div><div><div class="big">MOVE</div>L and R change slot.</div></div>
+      <div class="step"><div class="pic">${go(52)}</div><div><div class="big">CHECK</div>Fill all 4, then press GO. You get 7 tries.</div></div>
+      <div style="margin:14px 0 0">${key3}</div>
+      <p style="margin-top:12px">From level 21, only the 2x2 lights up. It counts matches, not where they are.</p>${ok}`],
+
+    ['3. Cards', 'One idea per card with a big picture. The easiest to take in, but it takes 4 taps. Try the NEXT button.', 'deck', `${title}
+      <div class="cards">
+        <div class="on"><div class="art"><div class="scr" style="--s:38px;--g:9px;padding:20px 14px"><div class="row">${'????'.split('').map(() => '<div class="sq"><div class="hole" style="display:grid;place-items:center;color:#9AA3D8;font:26px Jersey\\ 10">?</div></div>').join('')}</div></div></div><p class="c big">CRACK THE CODE</p><p class="c" style="margin-top:8px">4 hidden colours. 7 tries.</p></div>
+        <div><div class="art"><div style="display:flex;gap:22px;align-items:center"><div style="transform:scale(1.7);margin:0 18px">${wheel('G','R','O')}</div><div style="display:grid;gap:16px;justify-items:center">${lr}${go(70)}</div></div></div><p class="c big">SWIPE, MOVE, GO</p><p class="c" style="margin-top:8px">Swipe to pick a colour. L and R change slot. GO checks your guess.</p></div>
+        <div><div class="art"><div><div class="scr" style="--s:32px;--g:9px;margin-bottom:16px"><div class="row">${[...GUESS].map((g,i) => `<div class="sq">${peg(g)}<div class="bar ${lights(CODE,GUESS)[i]}"></div></div>`).join('')}</div></div>${key3}</div></div><p class="c big">READ THE LIGHTS</p><p class="c" style="margin-top:8px">They tell you what to keep, move or drop.</p></div>
+        <div><div class="art"><div class="scr" style="width:226px;--s:26px;--q:13px">${row(CODE,GUESS,'quad')}</div></div><p class="c big">LEVEL 21 AND UP</p><p class="c" style="margin-top:8px">Only the 2x2 lights up. It counts matches, but not where they are.</p></div>
+      </div>
+      <div class="dots"><i class="on"></i><i></i><i></i><i></i></div><button class="key" id="next">NEXT</button>`],
+
+    ['4. Console map', 'A small copy of the game screen with numbered parts. Best for finding the controls, but weaker at explaining the lights.', 'full', `${title}
+      <div class="map"><div class="scr" style="--s:19px;--g:6px;--q:7px;padding:9px;border-width:4px">${row('ROYG','RYOG','bars')}<div style="height:7px"></div>${empty(0)}</div>
+        <div style="display:flex;justify-content:space-between;margin:10px 0"><div class="key" style="width:62px;height:22px;font-size:16px">L</div><div class="key" style="width:62px;height:22px;font-size:16px">R</div></div>
+        <div style="display:flex;justify-content:space-around;align-items:center">${wheel('G','R','O')}${go(54)}</div>
+        ${mark(1,'left:-13px;top:14px')}${mark(2,'left:14px;bottom:26px')}${mark(3,'left:89px;top:109px')}${mark(4,'right:12px;bottom:48px')}</div>
+      <div class="legend"><div><span class="n">1</span><span>Your guesses. Crack the 4 colour code in 7 tries.</span></div><div><span class="n">2</span><span>Swipe to pick a colour.</span></div><div><span class="n">3</span><span>Move between slots.</span></div><div><span class="n">4</span><span>Check your guess.</span></div></div>
+      <div style="border-top:2px solid #cfc9ba;margin:10px 0"></div>${key3}<p style="margin-top:8px">From level 21, only the 2x2 lights up.</p>${ok.replace('class="key"','class="key" style="margin-top:12px"')}`],
+
+    ['5. Solved round', 'Follows one real round from first guess to win. The best at teaching how to think, but it says the least about buttons.', '', `${title}
+      <p class="c" style="margin-bottom:10px">Watch a code get cracked.</p>
+      <div class="try"><div class="scr">${row('YOGR','ROYG','bars')}</div><p>Green: orange is in the right spot. White: the rest need to move.</p></div>
+      <div class="try"><div class="scr">${row('YOGR','GORY','bars')}</div><p>Keep orange, move the others.</p></div>
+      <div class="try"><div class="scr">${row('YOGR','YOGR','bars')}</div><p>All green. Cracked in 3 of 7 tries!</p></div>
+      <p style="margin:4px 4px 0">A dark light means that colour isn't in the code. From level 21, only the 2x2 lights up.</p>
+      <p style="margin:8px 4px 0">Swipe to pick, L and R to move, GO to check.</p>${ok}`],
+  ];
+  document.getElementById('grid').innerHTML = options.map(([h, n, c, html]) => `<section class="v"><h2>${h}</h2><p class="note">${n}</p><div class="phone ${c}">${html}</div></section>`).join('');
+
+  let page = 0;
+  const cards = document.querySelectorAll('.cards > div'), dots = document.querySelectorAll('.dots i'), next = document.getElementById('next');
+  next.addEventListener('click', () => {
+    page = (page + 1) % cards.length;
+    [cards, dots].forEach(list => list.forEach((el, i) => el.classList.toggle('on', i === page)));
+    next.textContent = page === cards.length - 1 ? 'GOT IT' : 'NEXT';
+  });
+}
+</script>
+</body>
+</html>

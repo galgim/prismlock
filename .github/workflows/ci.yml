@@ -1,0 +1,25 @@
+name: CI
+
+# Runs the same checks you run locally, on every push and PR, so a regression
+# can't reach main just because someone forgot to run the suite.
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          # Pinned to the local SDK: an unpinned stable drifted to a newer
+          # dart format and failed format_test on files clean locally.
+          # Bump this in the same commit as a local `flutter upgrade`.
+          channel: stable
+          flutter-version: 3.44.4
+      - run: flutter pub get
+      - run: flutter analyze
+      # flutter test also runs format_test.dart, which fails on any unformatted
+      # Dart file with the exact command to fix it.
+      - run: flutter test

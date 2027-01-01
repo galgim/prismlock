@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Color Decoder — Arcade + Shoulder v5 (Retro Console)</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Nunito:wght@400;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: Nunito, system-ui, sans-serif; background: #DAD7D1; color: #1C1B19; padding: 32px 16px; }
+  .variant { max-width: 1700px; margin: 0 auto 48px; }
+  .variant h2 { font-size: 20px; font-weight: 800; }
+  .note { color: #4a4743; margin: 4px 0 16px; max-width: 75ch; }
+  .phones { display: flex; flex-wrap: wrap; gap: 28px; }
+  figure { width: 300px; }
+  figcaption { margin-top: 10px; font-size: 14px; color: #4a4743; }
+  figcaption b { color: #1C1B19; display: block; font-size: 16px; }
+
+  /* Retro Console palette */
+  .phone { --page:#1B1F3B; --panel:#2B3160; --edge:#11142A; --cur:#353C75; --slot:#141831; --slot-sh:#0A0C1C; --ink:#F4F4F4; --muted:#9AA3D8;
+           --title:#FFD23F; --accent:#FFD23F; --fb-off:#141831; --hit-g:#38E54D; --hit-w:#F4F4F4;
+           --deck:#2B3160; --deck-edge:#3C4485; --deck-ink:#9AA3D8; --btn:#454E94; --btn-sh:#1B1F3B; --btn-ink:#F4F4F4; --go:#FF5964;
+           --c1:#E83B3B; --c2:#F2911B; --c3:#F9D923; --c4:#3BB54A; --c5:#3F7DE8; --c6:#A74BD9;
+           --head:'Press Start 2P';
+           width: 300px; height: 650px; border-radius: 44px; border: 9px solid #111; overflow: hidden; position: relative;
+           background: var(--page); color: var(--ink); display: flex; flex-direction: column; align-items: center; font-family: 'VT323'; }
+
+  .px { --s: 3px; clip-path: polygon(0 var(--s),var(--s) var(--s),var(--s) 0,calc(100% - var(--s)) 0,calc(100% - var(--s)) var(--s),100% var(--s),
+        100% calc(100% - var(--s)),calc(100% - var(--s)) calc(100% - var(--s)),calc(100% - var(--s)) 100%,var(--s) 100%,var(--s) calc(100% - var(--s)),0 calc(100% - var(--s))); }
+  .pxc { clip-path: polygon(25% 0,75% 0,75% 12.5%,87.5% 12.5%,87.5% 25%,100% 25%,100% 75%,87.5% 75%,87.5% 87.5%,75% 87.5%,75% 100%,
+         25% 100%,25% 87.5%,12.5% 87.5%,12.5% 75%,0 75%,0 25%,12.5% 25%,12.5% 12.5%,25% 12.5%); }
+
+  /* ---- Board (shared) ---- */
+  .top { width: 100%; padding: 38px 16px 6px; display: flex; justify-content: space-between; align-items: center; }
+  .title { font-family: var(--head); font-size: 13px; letter-spacing: 1px; color: var(--title); }
+  .chip { font-family: var(--head); font-size: 8px; padding: 6px 8px; background: var(--panel); color: var(--muted); }
+  .stats { width: 262px; display: flex; justify-content: space-between; font-size: 18px; color: var(--muted); margin-bottom: 6px; }
+  .stats b { color: var(--ink); font-weight: 400; }
+  .board { width: 262px; background: var(--panel); padding: 8px 8px 4px; box-shadow: inset 0 0 0 3px var(--edge); --s: 6px; }
+  .row { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 6px; }
+  .row.cur { background: var(--cur); box-shadow: inset 0 0 0 2px var(--accent); }
+  .num { width: 14px; font-family: var(--head); font-size: 8px; color: var(--muted); }
+  .slot { width: 30px; height: 30px; background: var(--slot); box-shadow: inset 3px 3px 0 var(--slot-sh); }
+  .peg { box-shadow: inset -4px -4px 0 rgba(0,0,0,.28), inset 4px 4px 0 rgba(255,255,255,.35); }
+  .slot.sel { outline: 3px solid var(--accent); outline-offset: 2px; clip-path: none; opacity: .55; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { outline-color: transparent; } }
+  .fb { margin-left: auto; display: grid; grid-template-columns: 9px 9px; gap: 4px; }
+  .fb i { width: 9px; height: 9px; background: var(--fb-off); }
+  .fb i.g { background: var(--hit-g); } .fb i.w { background: var(--hit-w); }
+  .r{background:var(--c1)} .o{background:var(--c2)} .y{background:var(--c3)} .gr{background:var(--c4)} .bl{background:var(--c5)} .p{background:var(--c6)}
+
+  /* ---- Deck (shared) ---- */
+  .deck { margin-top: auto; width: 100%; height: 250px; background: var(--deck); box-shadow: inset 0 4px 0 var(--deck-edge);
+          display: flex; justify-content: space-around; align-items: center; padding: 10px 10px 26px; position: relative; }
+  .ctl { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .lbl { font-family: var(--head); font-size: 7px; color: var(--deck-ink); letter-spacing: 1px; }
+  .tri { width: 12px; height: 14px; background: var(--btn-ink); display: block;
+         clip-path: polygon(0 37.5%,25% 37.5%,25% 25%,50% 25%,50% 12.5%,75% 12.5%,75% 0,100% 0,100% 100%,75% 100%,75% 87.5%,50% 87.5%,50% 75%,25% 75%,25% 62.5%,0 62.5%); }
+  .tri.rt { transform: scaleX(-1); }
+  .key { background: var(--btn); box-shadow: inset -3px -4px 0 var(--btn-sh), inset 3px 3px 0 rgba(255,255,255,.2); display: grid; place-items: center; }
+
+  /* ---- Swipe wheel (same in every phone) ---- */
+  .wheel { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .wheel .tri { width: 10px; height: 12px; background: var(--deck-ink); }
+  .wheel .up { transform: rotate(90deg); } .wheel .dn { transform: rotate(-90deg); }
+  .reel { position: relative; width: 74px; height: 156px; background: var(--edge); display: flex; flex-direction: column; align-items: center;
+          justify-content: center; gap: 6px; overflow: hidden; --s: 6px; }
+  .reel .slot { width: 54px; height: 30px; flex: none; }
+  .reel::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+                 background: linear-gradient(180deg, rgba(17,20,42,.85) 0 12%, rgba(17,20,42,.5) 12% 26%, transparent 26% 74%, rgba(17,20,42,.5) 74% 88%, rgba(17,20,42,.85) 88%); }
+  .reel .win { position: absolute; left: 3px; right: 3px; top: 50%; height: 40px; margin-top: -20px; outline: 3px solid var(--accent); outline-offset: -3px; z-index: 1; }
+
+  /* 1. Arrow pair + round GO */
+  .s1 .abtn { width: 36px; height: 40px; }
+  .go { width: 62px; height: 62px; background: var(--go); display: grid; place-items: center; font-family: var(--head); font-size: 10px; color: #fff;
+        box-shadow: inset -5px -6px 0 rgba(0,0,0,.3), inset 5px 5px 0 rgba(255,255,255,.3); }
+
+  /* 2. Rocker + square OK */
+  .rocker { display: flex; background: var(--btn-sh); padding: 3px; gap: 3px; }
+  .rocker .key { width: 34px; height: 44px; }
+  .enter { width: 62px; height: 62px; background: var(--go); color: #fff; font-family: var(--head); font-size: 10px; display: grid; place-items: center;
+           box-shadow: inset -4px -6px 0 rgba(0,0,0,.3), inset 4px 4px 0 rgba(255,255,255,.3); --s: 6px; }
+
+  /* 3. Wheel left, rocker + wide SUBMIT bar stacked right */
+  .s3 { justify-content: center; gap: 22px; }
+  .s3 .stack { display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
+  .s3 .rocker { justify-content: center; }
+  .s3 .rocker .key { flex: 1; }
+  .s3 .submit { width: 140px; height: 50px; background: var(--go); color: #fff; font-family: var(--head); font-size: 10px; display: grid; place-items: center;
+                box-shadow: inset -4px -5px 0 rgba(0,0,0,.3), inset 4px 4px 0 rgba(255,255,255,.3); }
+
+  /* 4. Shoulder L/R + A */
+  .s4 { padding-top: 36px; padding-bottom: 22px; justify-content: space-evenly; }
+  .s4 .reel { height: 140px; }
+  .shoulder { position: absolute; top: 0; width: 92px; height: 30px; background: var(--btn); display: flex; align-items: center; justify-content: center; gap: 8px;
+              font-family: var(--head); font-size: 8px; color: var(--btn-ink); box-shadow: inset 0 -4px 0 var(--btn-sh); }
+  .shoulder.l { left: 0; clip-path: polygon(0 0,100% 0,100% 100%,9px 100%,9px calc(100% - 3px),6px calc(100% - 3px),6px calc(100% - 6px),3px calc(100% - 6px),3px calc(100% - 9px),0 calc(100% - 9px)); }
+  .shoulder.r { right: 0; clip-path: polygon(0 0,100% 0,100% calc(100% - 9px),calc(100% - 3px) calc(100% - 9px),calc(100% - 3px) calc(100% - 6px),calc(100% - 6px) calc(100% - 6px),calc(100% - 6px) calc(100% - 3px),calc(100% - 9px) calc(100% - 3px),calc(100% - 9px) 100%,0 100%); }
+  .s4 .abtn { width: 76px; height: 76px; background: var(--go); display: grid; place-items: center; font-family: var(--head); font-size: 14px; color: #fff;
+              box-shadow: inset -6px -7px 0 rgba(0,0,0,.3), inset 6px 6px 0 rgba(255,255,255,.3); }
+
+  /* 5. Arcade panel */
+  .s5 { background: #12152B; box-shadow: inset 0 4px 0 #3C4485; }
+  .s5::before, .s5::after { content: ''; position: absolute; bottom: 30px; width: 6px; height: 6px; background: #3C4485; }
+  .s5::before { left: 10px; } .s5::after { right: 10px; }
+  .s5 .reel { background: #0A0C1C; }
+  .arc { position: relative; display: block; }
+  .arc .rim { position: absolute; inset: 0; background: var(--rim); }
+  .arc .dome { position: absolute; inset: 6px; background: var(--dome); display: grid; place-items: center;
+               box-shadow: inset -4px -5px 0 rgba(0,0,0,.3), inset 4px 4px 0 rgba(255,255,255,.35); }
+  .arc.sm { width: 44px; height: 44px; --rim:#232857; --dome:#3F7DE8; }
+  .arc.lg { width: 72px; height: 72px; --rim:#F9D923; --dome:#E83B3B; }
+  .arc.lg .dome { font-family: var(--head); font-size: 10px; color: #fff; }
+  .s5 .arrows { display: flex; gap: 6px; }
+
+  /* ===== v5: arcade look + shoulder layout ===== */
+  .pxr { clip-path: polygon(68.75% 0%,68.75% 6.25%,81.25% 6.25%,81.25% 12.5%,87.5% 12.5%,87.5% 18.75%,93.75% 18.75%,93.75% 31.25%,100% 31.25%,100% 68.75%,93.75% 68.75%,93.75% 81.25%,87.5% 81.25%,87.5% 87.5%,81.25% 87.5%,81.25% 93.75%,68.75% 93.75%,68.75% 100%,31.25% 100%,31.25% 93.75%,18.75% 93.75%,18.75% 87.5%,12.5% 87.5%,12.5% 81.25%,6.25% 81.25%,6.25% 68.75%,0% 68.75%,0% 31.25%,6.25% 31.25%,6.25% 18.75%,12.5% 18.75%,12.5% 12.5%,18.75% 12.5%,18.75% 6.25%,31.25% 6.25%,31.25% 0%); }
+  .s6 { background: #12152B; box-shadow: inset 0 4px 0 #3C4485; padding-top: 40px; padding-bottom: 22px; justify-content: space-evenly; }
+  .s6 .reel { height: 140px; background: #0A0C1C; }
+  .s6::before, .s6::after { content: ''; position: absolute; bottom: 30px; width: 6px; height: 6px; background: #3C4485; }
+  .s6::before { left: 10px; } .s6::after { right: 10px; }
+  /* rimless round GO */
+  .bigo { width: 88px; height: 88px; background: #E83B3B; display: grid; place-items: center; font-family: var(--head); font-size: 13px; color: #fff;
+           box-shadow: inset -7px -8px 0 rgba(0,0,0,.3), inset 7px 7px 0 rgba(255,255,255,.3); }
+  /* a: blue arcade shoulder tabs */
+  .s6 .shoulder { top: 6px; height: 30px; width: 96px; background: #3F7DE8; box-shadow: inset 0 -5px 0 rgba(0,0,0,.3), inset 0 3px 0 rgba(255,255,255,.3); }
+  .s6 .shoulder.l { left: 6px; } .s6 .shoulder.r { right: 6px; }
+  /* b: round arcade buttons in the top corners */
+  .corner { position: absolute; top: 10px; }
+  .corner.cl { left: 12px; } .corner.cr { right: 12px; }
+  .s6b { padding-top: 20px; }
+</style>
+</head>
+<body>
+
+<template id="board">
+  <div class="top"><span class="chip px">LV 12</span><span class="title">DECODER</span><span class="chip px">||</span></div>
+  <div class="stats"><span>STEP <b>4</b>/7</span><span>BEST <b>3</b></span></div>
+  <div class="board px">
+    <div class="row"><span class="num">1</span><span class="slot px peg r"></span><span class="slot px peg r"></span><span class="slot px peg p"></span><span class="slot px peg o"></span><span class="fb"><i class="g"></i><i></i><i></i><i></i></span></div>
+    <div class="row"><span class="num">2</span><span class="slot px peg r"></span><span class="slot px peg y"></span><span class="slot px peg bl"></span><span class="slot px peg p"></span><span class="fb"><i class="g"></i><i class="w"></i><i class="w"></i><i></i></span></div>
+    <div class="row"><span class="num">3</span><span class="slot px peg r"></span><span class="slot px peg bl"></span><span class="slot px peg gr"></span><span class="slot px peg y"></span><span class="fb"><i class="g"></i><i class="g"></i><i class="w"></i><i class="w"></i></span></div>
+    <div class="row cur px"><span class="num">4</span><span class="slot px peg r"></span><span class="slot px peg bl"></span><span class="slot px peg y"></span><span class="slot peg gr sel"></span><span class="fb"><i></i><i></i><i></i><i></i></span></div>
+    <div class="row"><span class="num">5</span><span class="slot px"></span><span class="slot px"></span><span class="slot px"></span><span class="slot px"></span><span class="fb"><i></i><i></i><i></i><i></i></span></div>
+    <div class="row"><span class="num">6</span><span class="slot px"></span><span class="slot px"></span><span class="slot px"></span><span class="slot px"></span><span class="fb"><i></i><i></i><i></i><i></i></span></div>
+    <div class="row"><span class="num">7</span><span class="slot px"></span><span class="slot px"></span><span class="slot px"></span><span class="slot px"></span><span class="fb"><i></i><i></i><i></i><i></i></span></div>
+  </div>
+</template>
+
+<!-- The wheel: green centred in the window, neighbours fading above/below -->
+<template id="wheel">
+  <div class="ctl"><div class="wheel"><i class="tri up"></i>
+    <div class="reel px"><span class="slot px peg o"></span><span class="slot px peg y"></span><span class="slot px peg gr"></span><span class="slot px peg bl"></span><span class="slot px peg p"></span><span class="win"></span></div>
+    <i class="tri dn"></i></div><span class="lbl">SWIPE</span></div>
+</template>
+
+<section class="variant">
+  <h2>v5. Arcade look, shoulder layout</h2>
+  <p class="note">Dark arcade panel from #5, layout from #4 (slot buttons on the top corners, wheel + big submit below). GO has no yellow rim and uses a finer, rounder pixel circle. Two takes on the corner buttons.</p>
+  <div class="phones">
+
+    <figure>
+      <div class="phone"><div class="deck s6">
+        <span class="shoulder l"><i class="tri"></i>L</span><span class="shoulder r">R<i class="tri rt"></i></span>
+        <div data-w></div>
+        <div class="ctl"><span class="bigo pxr">GO</span><span class="lbl">SUBMIT</span></div>
+      </div></div>
+      <figcaption><b>a. Shoulder tabs</b>Blue L/R tabs across the top corners, like #4 but in the arcade blue. Wider tap targets.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone"><div class="deck s6 s6b">
+        <span class="arc sm corner cl"><span class="rim pxc"></span><span class="dome pxc"><i class="tri"></i></span></span>
+        <span class="arc sm corner cr"><span class="rim pxc"></span><span class="dome pxc"><i class="tri rt"></i></span></span>
+        <div data-w></div>
+        <div class="ctl"><span class="bigo pxr">GO</span><span class="lbl">SUBMIT</span></div>
+      </div></div>
+      <figcaption><b>b. Round corner buttons</b>Same spots, but the round rimmed arcade buttons from #5. Matches the GO button better; smaller targets than the tabs.</figcaption>
+    </figure>
+
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll('.phone').forEach(p => p.prepend(document.getElementById('board').content.cloneNode(true)));
+  document.querySelectorAll('[data-w]').forEach(w => w.replaceWith(document.getElementById('wheel').content.cloneNode(true)));
+</script>
+</body>
+</html>

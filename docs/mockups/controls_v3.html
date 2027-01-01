@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Color Decoder — Control Styles v3 (Retro Console)</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Nunito:wght@400;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: Nunito, system-ui, sans-serif; background: #DAD7D1; color: #1C1B19; padding: 32px 16px; }
+  .variant { max-width: 1700px; margin: 0 auto 48px; }
+  .variant h2 { font-size: 20px; font-weight: 800; }
+  .note { color: #4a4743; margin: 4px 0 16px; max-width: 75ch; }
+  .phones { display: flex; flex-wrap: wrap; gap: 28px; }
+  figure { width: 300px; }
+  figcaption { margin-top: 10px; font-size: 14px; color: #4a4743; }
+  figcaption b { color: #1C1B19; display: block; font-size: 16px; }
+
+  /* Retro Console palette */
+  .phone { --page:#1B1F3B; --panel:#2B3160; --edge:#11142A; --cur:#353C75; --slot:#141831; --slot-sh:#0A0C1C; --ink:#F4F4F4; --muted:#9AA3D8;
+           --title:#FFD23F; --accent:#FFD23F; --fb-off:#141831; --hit-g:#38E54D; --hit-w:#F4F4F4;
+           --deck:#2B3160; --deck-edge:#3C4485; --deck-ink:#9AA3D8; --btn:#454E94; --btn-sh:#1B1F3B; --btn-ink:#F4F4F4;
+           --knob:#5A64B5; --knob-sh:#232857; --go:#FF5964;
+           --c1:#E83B3B; --c2:#F2911B; --c3:#F9D923; --c4:#3BB54A; --c5:#3F7DE8; --c6:#A74BD9;
+           --head:'Press Start 2P';
+           width: 300px; height: 650px; border-radius: 44px; border: 9px solid #111; overflow: hidden; position: relative;
+           background: var(--page); color: var(--ink); display: flex; flex-direction: column; align-items: center; font-family: 'VT323'; }
+
+  .px { --s: 3px; clip-path: polygon(0 var(--s),var(--s) var(--s),var(--s) 0,calc(100% - var(--s)) 0,calc(100% - var(--s)) var(--s),100% var(--s),
+        100% calc(100% - var(--s)),calc(100% - var(--s)) calc(100% - var(--s)),calc(100% - var(--s)) 100%,var(--s) 100%,var(--s) calc(100% - var(--s)),0 calc(100% - var(--s))); }
+  .pxc { clip-path: polygon(25% 0,75% 0,75% 12.5%,87.5% 12.5%,87.5% 25%,100% 25%,100% 75%,87.5% 75%,87.5% 87.5%,75% 87.5%,75% 100%,
+         25% 100%,25% 87.5%,12.5% 87.5%,12.5% 75%,0 75%,0 25%,12.5% 25%,12.5% 12.5%,25% 12.5%); }
+
+  /* ---- Board (shared) ---- */
+  .top { width: 100%; padding: 38px 16px 6px; display: flex; justify-content: space-between; align-items: center; }
+  .title { font-family: var(--head); font-size: 13px; letter-spacing: 1px; color: var(--title); }
+  .chip { font-family: var(--head); font-size: 8px; padding: 6px 8px; background: var(--panel); color: var(--muted); }
+  .stats { width: 262px; display: flex; justify-content: space-between; font-size: 18px; color: var(--muted); margin-bottom: 6px; }
+  .stats b { color: var(--ink); font-weight: 400; }
+  .board { width: 262px; background: var(--panel); padding: 8px 8px 4px; box-shadow: inset 0 0 0 3px var(--edge); --s: 6px; }
+  .row { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 6px; }
+  .row.cur { background: var(--cur); box-shadow: inset 0 0 0 2px var(--accent); }
+  .num { width: 14px; font-family: var(--head); font-size: 8px; color: var(--muted); }
+  .slot { width: 30px; height: 30px; background: var(--slot); box-shadow: inset 3px 3px 0 var(--slot-sh); }
+  .peg { box-shadow: inset -4px -4px 0 rgba(0,0,0,.28), inset 4px 4px 0 rgba(255,255,255,.35); }
+  .slot.sel { outline: 3px solid var(--accent); outline-offset: 2px; clip-path: none; opacity: .55; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { outline-color: transparent; } }
+  .fb { margin-left: auto; display: grid; grid-template-columns: 9px 9px; gap: 4px; }
+  .fb i { width: 9px; height: 9px; background: var(--fb-off); }
+  .fb i.g { background: var(--hit-g); } .fb i.w { background: var(--hit-w); }
+  .r{background:var(--c1)} .o{background:var(--c2)} .y{background:var(--c3)} .gr{background:var(--c4)} .bl{background:var(--c5)} .p{background:var(--c6)}
+
+  /* ---- Deck (shared) ---- */
+  .deck { margin-top: auto; width: 100%; height: 200px; background: var(--deck); box-shadow: inset 0 4px 0 var(--deck-edge);
+          display: flex; justify-content: space-around; align-items: center; padding: 10px 10px 26px; position: relative; }
+  .ctl { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .lbl { font-family: var(--head); font-size: 7px; color: var(--deck-ink); letter-spacing: 1px; }
+  .tri { width: 12px; height: 14px; background: var(--btn-ink); display: block;
+         clip-path: polygon(0 37.5%,25% 37.5%,25% 25%,50% 25%,50% 12.5%,75% 12.5%,75% 0,100% 0,100% 100%,75% 100%,75% 87.5%,50% 87.5%,50% 75%,25% 75%,25% 62.5%,0 62.5%); }
+  .tri.rt { transform: scaleX(-1); }
+  .key { background: var(--btn); box-shadow: inset -3px -4px 0 var(--btn-sh), inset 3px 3px 0 rgba(255,255,255,.2); display: grid; place-items: center; }
+
+  /* 1. Pixel knob (v2 baseline) */
+  .k1 .abtn { width: 36px; height: 40px; }
+  .k1 .dial { position: relative; width: 116px; height: 116px; }
+  .tick { position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px;
+          transform: rotate(var(--a)) translateY(-50px) rotate(calc(-1 * var(--a))); box-shadow: inset -2px -2px 0 rgba(0,0,0,.3); }
+  .tick.on { width: 16px; height: 16px; margin: -8px; outline: 2px solid var(--ink); outline-offset: 1px; }
+  .k1 .knob { position: absolute; inset: 20px; background: var(--knob); transform: rotate(30deg);
+              box-shadow: inset -6px -6px 0 var(--knob-sh), inset 6px 6px 0 rgba(255,255,255,.25); }
+  .k1 .knob::before { content: ''; position: absolute; left: 50%; top: 6px; width: 8px; height: 16px; margin-left: -4px; background: var(--accent); }
+  .k1 .go { width: 62px; height: 62px; background: var(--go); display: grid; place-items: center; font-family: var(--head); font-size: 10px; color: #fff;
+            box-shadow: inset -5px -6px 0 rgba(0,0,0,.3), inset 5px 5px 0 rgba(255,255,255,.3); }
+
+  /* 2. Colour wheel + rocker + square key */
+  .rocker { display: flex; background: var(--btn-sh); padding: 3px; gap: 3px; }
+  .rocker .key { width: 34px; height: 44px; }
+  .k2 .wheelwrap { position: relative; width: 112px; height: 120px; }
+  .k2 .wheel { position: absolute; left: 6px; top: 14px; width: 100px; height: 100px; transform: rotate(-30deg);
+               background: conic-gradient(var(--c4) 0 60deg, var(--c5) 0 120deg, var(--c6) 0 180deg, var(--c1) 0 240deg, var(--c2) 0 300deg, var(--c3) 0); }
+  .k2 .wheel-rim { position: absolute; left: 2px; top: 10px; width: 108px; height: 108px; background: var(--edge); }
+  .k2 .cap { position: absolute; left: 36px; top: 44px; width: 40px; height: 40px; background: var(--knob);
+             box-shadow: inset -4px -4px 0 var(--knob-sh), inset 4px 4px 0 rgba(255,255,255,.25); }
+  .k2 .pointer { position: absolute; left: 48px; top: 0; width: 16px; height: 16px; background: var(--accent);
+                 clip-path: polygon(0 0,100% 0,100% 25%,75% 25%,75% 50%,62.5% 50%,62.5% 75%,37.5% 75%,37.5% 50%,25% 50%,25% 25%,0 25%); }
+  .k2 .enter { width: 62px; height: 62px; background: var(--go); color: #fff; font-family: var(--head); font-size: 10px; display: grid; place-items: center;
+               box-shadow: inset -4px -6px 0 rgba(0,0,0,.3), inset 4px 4px 0 rgba(255,255,255,.3); --s: 6px; }
+
+  /* 3. Thumbwheel roller */
+  .k3 { flex-direction: column; justify-content: center; gap: 14px; }
+  .roller { position: relative; width: 236px; height: 56px; background: var(--edge); padding: 6px 0; display: flex; justify-content: center; gap: 6px; overflow: hidden; --s: 6px; }
+  .roller .slot { width: 34px; height: 44px; flex: none; }
+  .roller::after { content: ''; position: absolute; inset: 0;
+                   background: linear-gradient(90deg, rgba(17,20,42,.85) 0 10%, rgba(17,20,42,.5) 10% 22%, transparent 22% 78%, rgba(17,20,42,.5) 78% 90%, rgba(17,20,42,.85) 90%); }
+  .roller .win { position: absolute; left: 50%; top: 2px; width: 44px; height: 52px; margin-left: -22px; outline: 3px solid var(--accent); outline-offset: -3px; z-index: 1; }
+  .k3 .bottom { display: flex; gap: 12px; align-items: center; }
+  .k3 .submit { width: 140px; height: 50px; background: var(--go); color: #fff; font-family: var(--head); font-size: 10px; display: grid; place-items: center;
+                box-shadow: inset -4px -5px 0 rgba(0,0,0,.3), inset 4px 4px 0 rgba(255,255,255,.3); }
+
+  /* 4. Shoulder buttons + ridged knob with colour window */
+  .k4 { padding-top: 40px; }
+  .shoulder { position: absolute; top: 0; width: 92px; height: 30px; background: var(--btn); display: flex; align-items: center; justify-content: center; gap: 8px;
+              font-family: var(--head); font-size: 8px; color: var(--btn-ink); box-shadow: inset 0 -4px 0 var(--btn-sh); }
+  .shoulder.l { left: 0; clip-path: polygon(0 0,100% 0,100% 100%,9px 100%,9px calc(100% - 3px),6px calc(100% - 3px),6px calc(100% - 6px),3px calc(100% - 6px),3px calc(100% - 9px),0 calc(100% - 9px)); }
+  .shoulder.r { right: 0; clip-path: polygon(0 0,100% 0,100% calc(100% - 9px),calc(100% - 3px) calc(100% - 9px),calc(100% - 3px) calc(100% - 6px),calc(100% - 6px) calc(100% - 6px),calc(100% - 6px) calc(100% - 3px),calc(100% - 9px) calc(100% - 3px),calc(100% - 9px) 100%,0 100%); }
+  .k4 .ridged { position: relative; width: 112px; height: 112px;
+                background: repeating-conic-gradient(var(--knob) 0 10deg, var(--knob-sh) 10deg 15deg); }
+  .k4 .ridged::before { content: ''; position: absolute; inset: 12px; background: var(--knob); clip-path: inherit;
+                        box-shadow: inset -5px -5px 0 var(--knob-sh), inset 5px 5px 0 rgba(255,255,255,.25); }
+  .k4 .window { position: absolute; inset: 34px; background: var(--c4); outline: 3px solid var(--edge); outline-offset: -3px;
+                box-shadow: inset -4px -4px 0 rgba(0,0,0,.25), inset 4px 4px 0 rgba(255,255,255,.3); }
+  .k4 .abtn { width: 76px; height: 76px; background: var(--go); display: grid; place-items: center; font-family: var(--head); font-size: 14px; color: #fff;
+              box-shadow: inset -6px -7px 0 rgba(0,0,0,.3), inset 6px 6px 0 rgba(255,255,255,.3); }
+
+  /* 5. Arcade panel */
+  .k5 { background: #12152B; box-shadow: inset 0 4px 0 #3C4485; }
+  .k5::before, .k5::after { content: ''; position: absolute; bottom: 30px; width: 6px; height: 6px; background: #3C4485; }
+  .k5::before { left: 10px; } .k5::after { right: 10px; }
+  .arc { position: relative; display: block; }
+  .arc .rim { position: absolute; inset: 0; background: var(--rim); }
+  .arc .dome { position: absolute; inset: 6px; background: var(--dome); display: grid; place-items: center;
+               box-shadow: inset -4px -5px 0 rgba(0,0,0,.3), inset 4px 4px 0 rgba(255,255,255,.35); }
+  .k5 { padding-left: 4px; padding-right: 4px; justify-content: space-between; }
+  .arc.sm { width: 38px; height: 38px; --rim:#232857; --dome:#3F7DE8; }
+  .arc.lg { width: 68px; height: 68px; --rim:#F9D923; --dome:#E83B3B; }
+  .arc.lg .dome { font-family: var(--head); font-size: 10px; color: #fff; }
+  .k5 .arrows { display: flex; gap: 4px; }
+  .k5 .spinner { position: relative; width: 116px; height: 116px; }
+  .k5 .spinner .disc { position: absolute; inset: 20px; background: #232857; box-shadow: inset -6px -6px 0 #0A0C1C, inset 6px 6px 0 #3C4485; transform: rotate(30deg); }
+  .k5 .spinner .disc::before { content: ''; position: absolute; left: 50%; top: 10px; width: 14px; height: 14px; margin-left: -7px; background: #0A0C1C;
+                               box-shadow: inset 3px 3px 0 #000; }
+  .k5 .tick { opacity: .35; }
+  .k5 .tick.on { opacity: 1; outline: none; box-shadow: 0 0 0 3px #12152B, 0 0 0 5px var(--c4); }
+</style>
+</head>
+<body>
+
+<template id="board">
+  <div class="top"><span class="chip px">LV 12</span><span class="title">DECODER</span><span class="chip px">||</span></div>
+  <div class="stats"><span>STEP <b>4</b>/7</span><span>BEST <b>3</b></span></div>
+  <div class="board px">
+    <div class="row"><span class="num">1</span><span class="slot px peg r"></span><span class="slot px peg r"></span><span class="slot px peg p"></span><span class="slot px peg o"></span><span class="fb"><i class="g"></i><i></i><i></i><i></i></span></div>
+    <div class="row"><span class="num">2</span><span class="slot px peg r"></span><span class="slot px peg y"></span><span class="slot px peg bl"></span><span class="slot px peg p"></span><span class="fb"><i class="g"></i><i class="w"></i><i class="w"></i><i></i></span></div>
+    <div class="row"><span class="num">3</span><span class="slot px peg r"></span><span class="slot px peg bl"></span><span class="slot px peg gr"></span><span class="slot px peg y"></span><span class="fb"><i class="g"></i><i class="g"></i><i class="w"></i><i class="w"></i></span></div>
+    <div class="row cur px"><span class="num">4</span><span class="slot px peg r"></span><span class="slot px peg bl"></span><span class="slot px peg y"></span><span class="slot peg gr sel"></span><span class="fb"><i></i><i></i><i></i><i></i></span></div>
+    <div class="row"><span class="num">5</span><span class="slot px"></span><span class="slot px"></span><span class="slot px"></span><span class="slot px"></span><span class="fb"><i></i><i></i><i></i><i></i></span></div>
+    <div class="row"><span class="num">6</span><span class="slot px"></span><span class="slot px"></span><span class="slot px"></span><span class="slot px"></span><span class="fb"><i></i><i></i><i></i><i></i></span></div>
+    <div class="row"><span class="num">7</span><span class="slot px"></span><span class="slot px"></span><span class="slot px"></span><span class="slot px"></span><span class="fb"><i></i><i></i><i></i><i></i></span></div>
+  </div>
+</template>
+
+<section class="variant">
+  <h2>A. Retro Console: 5 control styles</h2>
+  <p class="note">Same board and same moment in every phone (cursor on slot 4, knob set to green). Only the bottom deck changes.</p>
+  <div class="phones">
+
+    <figure>
+      <div class="phone">
+        <div class="deck k1">
+          <div class="ctl"><div style="display:flex;gap:6px"><span class="key abtn px"><i class="tri"></i></span><span class="key abtn px"><i class="tri rt"></i></span></div><span class="lbl">SLOT</span></div>
+          <div class="ctl"><div class="dial">
+            <span class="tick px r" style="--a:-150deg"></span><span class="tick px o" style="--a:-90deg"></span><span class="tick px y" style="--a:-30deg"></span>
+            <span class="tick px gr on" style="--a:30deg"></span><span class="tick px bl" style="--a:90deg"></span><span class="tick px p" style="--a:150deg"></span>
+            <span class="knob pxc"></span></div><span class="lbl">COLOR</span></div>
+          <div class="ctl"><span class="go pxc">GO</span><span class="lbl">SUBMIT</span></div>
+        </div>
+      </div>
+      <figcaption><b>1. Pixel knob</b>Last round's version. Colours sit around the knob and the pointer turns to one. Downside: small colour ticks, so you have to look closely at what's selected.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone">
+        <div class="deck k2">
+          <div class="ctl"><div class="rocker px"><span class="key px"><i class="tri"></i></span><span class="key px"><i class="tri rt"></i></span></div><span class="lbl">SLOT</span></div>
+          <div class="ctl"><div class="wheelwrap"><span class="wheel-rim pxc"></span><span class="wheel pxc"></span><span class="cap pxc"></span><span class="pointer"></span></div><span class="lbl">COLOR</span></div>
+          <div class="ctl"><span class="enter px">OK</span><span class="lbl">SUBMIT</span></div>
+        </div>
+      </div>
+      <figcaption><b>2. Colour wheel</b>The knob is the colours: a 6-slice wheel that spins under a fixed pointer. Arrows are one rocker switch, submit is a square key. Downside: the slices aren't pixel-stepped, so it's the least "pixel" of the five.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone">
+        <div class="deck k3">
+          <div class="ctl"><div class="roller px"><span class="slot px peg o"></span><span class="slot px peg y"></span><span class="slot px peg gr"></span><span class="slot px peg bl"></span><span class="slot px peg p"></span><span class="win"></span></div><span class="lbl">SWIPE COLOR</span></div>
+          <div class="bottom"><div class="rocker px"><span class="key px"><i class="tri"></i></span><span class="key px"><i class="tri rt"></i></span></div><span class="submit px">SUBMIT</span></div>
+        </div>
+      </div>
+      <figcaption><b>3. Thumbwheel</b>A side-on roller you swipe left/right, like a combination lock. Easiest with one thumb and the selected colour is huge. Downside: it's a roller, not a round knob, and swiping it sits close to the slot arrows.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone">
+        <div class="deck k4">
+          <span class="shoulder l"><i class="tri"></i>L</span><span class="shoulder r">R<i class="tri rt"></i></span>
+          <div class="ctl"><div class="ridged pxc"><span class="window px"></span></div><span class="lbl">COLOR</span></div>
+          <div class="ctl"><span class="abtn pxc">A</span><span class="lbl">SUBMIT</span></div>
+        </div>
+      </div>
+      <figcaption><b>4. Shoulder buttons</b>Slot arrows become L/R bumpers on the top corners. Grippy knob with the current colour showing in its centre, plus one big A button. Downside: the bumpers are a reach for thumbs at the top corners of the deck.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone">
+        <div class="deck k5">
+          <div class="ctl"><div class="arrows"><span class="arc sm"><span class="rim pxc"></span><span class="dome pxc"><i class="tri"></i></span></span><span class="arc sm"><span class="rim pxc"></span><span class="dome pxc"><i class="tri rt"></i></span></span></div><span class="lbl">SLOT</span></div>
+          <div class="ctl"><div class="spinner">
+            <span class="tick px r" style="--a:-150deg"></span><span class="tick px o" style="--a:-90deg"></span><span class="tick px y" style="--a:-30deg"></span>
+            <span class="tick px gr on" style="--a:30deg"></span><span class="tick px bl" style="--a:90deg"></span><span class="tick px p" style="--a:150deg"></span>
+            <span class="disc pxc"></span></div><span class="lbl">SPIN</span></div>
+          <div class="ctl"><span class="arc lg"><span class="rim pxc"></span><span class="dome pxc">GO</span></span><span class="lbl">SUBMIT</span></div>
+        </div>
+      </div>
+      <figcaption><b>5. Arcade panel</b>Dark cabinet panel with rimmed arcade buttons and a spinner that has a finger dimple. Unselected colours are dimmed, so the selected one stands out. Downside: busiest deck; the darker panel breaks from the navy body.</figcaption>
+    </figure>
+
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll('.phone').forEach(p =>
+    p.prepend(document.getElementById('board').content.cloneNode(true)));
+</script>
+</body>
+</html>

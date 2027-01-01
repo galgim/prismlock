@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decoder Menu Styles</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Pixelify+Sans:wght@400;600;700&family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@400;500;700&family=Jersey+10&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Space Grotesk", system-ui, sans-serif; background: #0d0f1e; color: #e8eaf6; padding: 32px 16px; }
+  h1 { max-width: 1100px; margin: 0 auto 6px; font-size: 22px; }
+  .intro { max-width: 1100px; margin: 0 auto 32px; color: #9aa3d8; }
+  .grid { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 40px 24px; }
+  .variant h2 { font-size: 17px; margin-bottom: 4px; }
+  .note { color: #9aa3d8; font-size: 13px; line-height: 1.4; min-height: 54px; margin-bottom: 10px; }
+  .split { display: flex; height: 8px; border-radius: 4px; overflow: hidden; width: 300px; margin-bottom: 14px; }
+  .phone { width: 300px; height: 650px; border-radius: 44px; border: 9px solid #000; overflow: hidden; position: relative; display: flex; flex-direction: column; align-items: center; }
+  .peg { width: 30px; height: 30px; }
+  .pegs { display: flex; gap: 10px; }
+  .r { background: #E83B3B; } .b { background: #3F7DE8; } .y { background: #F9D923; } .g { background: #3BB54A; }
+  .chip { position: absolute; top: 46px; right: 16px; }
+
+  /* ---------- A. Today (from menu_screen.dart / app_theme.dart) ---------- */
+  .A { background: #1B1F3B; }
+  .A .title { font: 26px "Press Start 2P"; color: #FFD23F; margin-top: 190px; }
+  .A .sub { font: 20px VT323; color: #9AA3D8; margin: 10px 0 28px; }
+  .A .peg { width: 34px; height: 34px; box-shadow: inset 4px 4px 0 rgba(255,255,255,.3), inset -4px -4px 0 rgba(0,0,0,.25); clip-path: polygon(4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px), 0 4px, 4px 4px); }
+  .A .btn { width: 190px; font: 13px "Press Start 2P"; color: #fff; text-align: center; box-shadow: inset 4px 4px 0 rgba(255,255,255,.25), inset -4px -4px 0 rgba(0,0,0,.3); }
+  .A .play { height: 52px; line-height: 52px; background: #E83B3B; margin-top: 70px; }
+  .A .help { height: 44px; line-height: 44px; background: #3F7DE8; margin-top: 14px; font-size: 10px; }
+  .A .stats { font: 20px VT323; color: #9AA3D8; margin-top: 28px; }
+  .A .chip { font: 18px VT323; background: #2B3160; padding: 2px 8px; }
+
+  /* ---------- B. Soft pixel ---------- */
+  .B { background: linear-gradient(180deg, #1c2040 0%, #12152b 100%); }
+  .B .title { font: 700 52px "Pixelify Sans"; color: #FFD23F; margin-top: 170px; letter-spacing: 1px; }
+  .B .sub { font: 500 12px "Space Grotesk"; color: #9AA3D8; letter-spacing: 4px; margin: 4px 0 30px; }
+  .B .peg { border-radius: 8px; }
+  .B .btn { width: 220px; border-radius: 16px; font: 600 18px "Pixelify Sans"; text-align: center; }
+  .B .play { height: 56px; line-height: 56px; background: #E83B3B; color: #fff; margin-top: 64px; box-shadow: 0 5px 0 #9e2323; }
+  .B .help { height: 48px; line-height: 48px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); color: #e8eaf6; margin-top: 14px; font-size: 16px; }
+  .B .stats { display: flex; gap: 8px; margin-top: 30px; }
+  .B .stats span { font: 500 11px "Space Grotesk"; color: #c9cff5; background: rgba(255,255,255,.06); border-radius: 99px; padding: 5px 10px; }
+  .B .chip { font: 500 11px "Space Grotesk"; color: #c9cff5; background: rgba(255,255,255,.06); border-radius: 99px; padding: 5px 10px; }
+
+  /* ---------- C. Flat Swiss pixel ---------- */
+  .C { background: #F2EFE6; color: #161616; align-items: stretch; padding: 0 26px; }
+  .C .top { margin-top: 56px; display: flex; justify-content: space-between; font: 500 11px "Space Grotesk"; letter-spacing: 2px; }
+  .C .title { font: 64px "Jersey 10"; line-height: .85; margin-top: 110px; }
+  .C .sub { font: 500 13px "Space Grotesk"; margin: 10px 0 22px; color: #555; }
+  .C .peg { width: 56px; height: 56px; }
+  .C .pegs { gap: 0; }
+  .C .rule { height: 2px; background: #161616; margin: 32px 0 0; }
+  .C .btn { display: flex; justify-content: space-between; align-items: center; height: 58px; border-bottom: 2px solid #161616; font: 30px "Jersey 10"; }
+  .C .btn i { font-style: normal; font: 700 18px "Space Grotesk"; }
+  .C .play i { color: #E83B3B; }
+  .C .stats { display: flex; justify-content: space-between; font: 500 11px "Space Grotesk"; letter-spacing: 1px; margin-top: auto; margin-bottom: 40px; color: #555; }
+
+  /* ---------- D. Handheld LCD ---------- */
+  .D { background: #D9D4C7; }
+  .D .screen { margin-top: 80px; width: 250px; height: 300px; background: #1B1F3B; border-radius: 10px 10px 34px 10px; box-shadow: inset 0 0 0 8px #3a3a44, inset 0 0 0 10px #22222a; display: flex; flex-direction: column; align-items: center; }
+  .D .title { font: 18px "Press Start 2P"; color: #FFD23F; margin-top: 74px; }
+  .D .sub { font: 18px VT323; color: #9AA3D8; margin: 8px 0 26px; }
+  .D .peg { width: 26px; height: 26px; }
+  .D .stats { font: 18px VT323; color: #9AA3D8; margin-top: 30px; }
+  .D .label { font: 700 10px "Space Grotesk"; color: #6b6656; letter-spacing: 3px; margin-top: 12px; }
+  .D .btns { display: flex; gap: 30px; margin-top: 54px; }
+  .D .round { display: flex; flex-direction: column; align-items: center; gap: 10px; font: 700 10px "Space Grotesk"; letter-spacing: 2px; color: #6b6656; }
+  .D .round div { width: 72px; height: 72px; border-radius: 50%; box-shadow: 0 5px 0 rgba(0,0,0,.25), inset 0 -4px 0 rgba(0,0,0,.18); display: grid; place-items: center; font: 12px "Press Start 2P"; color: #fff; }
+  .D .play div { background: #E83B3B; }
+  .D .help div { background: #3F7DE8; width: 56px; height: 56px; margin-top: 8px; font-size: 14px; }
+  .D .chip { top: auto; bottom: 30px; right: auto; display: flex; gap: 18px; }
+  .D .chip span { width: 46px; height: 9px; border-radius: 9px; background: #a9a395; transform: rotate(-22deg); }
+
+  /* ---------- E. CRT minimal ---------- */
+  .E { background: #07080f; }
+  .E::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px); pointer-events: none; }
+  .E .title { font: 700 40px Silkscreen; color: #FFD23F; text-shadow: 0 0 18px rgba(255,210,63,.45); margin-top: 180px; }
+  .E .sub { font: 13px Silkscreen; color: #7d86c2; margin: 6px 0 30px; letter-spacing: 1px; }
+  .E .peg { width: 26px; height: 26px; }
+  .E .menu { margin-top: 64px; width: 200px; font: 18px Silkscreen; }
+  .E .item { display: flex; gap: 12px; padding: 10px 0; color: #5d6598; }
+  .E .item.on { color: #fff; }
+  .E .item b { width: 14px; color: #E83B3B; }
+  .E .stats { font: 12px Silkscreen; color: #5d6598; margin-top: 40px; letter-spacing: 1px; }
+  .E .chip { font: 11px Silkscreen; color: #5d6598; border: 1px solid #2a2f52; padding: 4px 8px; }
+  .E .hint { position: absolute; bottom: 30px; font: 11px Silkscreen; color: #3d4470; }
+
+  /* ---------- F. Bento arcade ---------- */
+  .F { background: #12152B; padding: 0 16px; align-items: stretch; }
+  .F .head { margin-top: 64px; display: flex; justify-content: space-between; align-items: center; }
+  .F .title { font: 16px "Press Start 2P"; color: #FFD23F; }
+  .F .chip { position: static; font: 500 11px "Space Grotesk"; color: #c9cff5; background: #1f2450; border-radius: 99px; padding: 5px 10px; }
+  .F .sub { font: 500 12px "Space Grotesk"; color: #9AA3D8; margin: 8px 0 18px; }
+  .F .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .F .tile { background: #1f2450; border-radius: 18px; padding: 14px; }
+  .F .hero { grid-column: span 2; height: 230px; background: #E83B3B; display: flex; flex-direction: column; justify-content: space-between; }
+  .F .hero .pegs { gap: 8px; background: #12152B; border-radius: 12px; padding: 8px; align-self: flex-start; }
+  .F .hero .peg { width: 30px; height: 30px; border-radius: 6px; }
+  .F .hero .big { font: 30px "Press Start 2P"; color: #fff; }
+  .F .hero small { font: 500 12px "Space Grotesk"; color: rgba(255,255,255,.85); }
+  .F .k { font: 500 10px "Space Grotesk"; color: #9AA3D8; letter-spacing: 2px; }
+  .F .v { font: 20px "Press Start 2P"; color: #fff; margin-top: 10px; }
+  .F .bar { height: 6px; background: #12152B; border-radius: 6px; margin-top: 12px; overflow: hidden; }
+  .F .bar i { display: block; width: 5%; height: 100%; background: #38E54D; }
+  .F .wide { grid-column: span 2; display: flex; justify-content: space-between; align-items: center; background: #3F7DE8; font: 11px "Press Start 2P"; color: #fff; padding: 18px 14px; }
+</style>
+</head>
+<body>
+<h1>Decoder menu: 5 retro-modern directions</h1>
+<p class="intro">A is the menu as it ships today, for comparison. B to F are new. Same content in each: title, tagline, four pegs, Play, How to play, level / tier / best, sound toggle. Pegs stay flat, solid colours in every option.</p>
+
+<div class="grid">
+
+<section class="variant">
+  <h2>A. Today</h2>
+  <p class="note">What ships now: Press Start title, bevelled pixel blocks, VT323 text.</p>
+  <div class="split"><span style="flex:80;background:#1B1F3B"></span><span style="flex:8;background:#E83B3B"></span><span style="flex:6;background:#3F7DE8"></span><span style="flex:6;background:#FFD23F"></span></div>
+  <div class="phone A">
+    <div class="chip">SOUND ON</div>
+    <div class="title">DECODER</div>
+    <div class="sub">CRACK THE COLOR CODE</div>
+    <div class="pegs"><div class="peg r"></div><div class="peg b"></div><div class="peg y"></div><div class="peg g"></div></div>
+    <div class="btn play">PLAY</div>
+    <div class="btn help">HOW TO PLAY</div>
+    <div class="stats">LV 1  BEGINNER  BEST -</div>
+  </div>
+</section>
+
+<section class="variant">
+  <h2>B. Soft pixel</h2>
+  <p class="note">Pixel title kept, everything else modern: rounded buttons, pill stats, soft gradient. Closest to today, so the game screen still matches. Downside: the least distinctive.</p>
+  <div class="split"><span style="flex:82;background:#1c2040"></span><span style="flex:8;background:#E83B3B"></span><span style="flex:6;background:#FFD23F"></span><span style="flex:4;background:#3a3f63"></span></div>
+  <div class="phone B">
+    <div class="chip">♪ Sound on</div>
+    <div class="title">DECODER</div>
+    <div class="sub">CRACK THE COLOR CODE</div>
+    <div class="pegs"><div class="peg r"></div><div class="peg b"></div><div class="peg y"></div><div class="peg g"></div></div>
+    <div class="btn play">Play</div>
+    <div class="btn help">How to play</div>
+    <div class="stats"><span>Level 1</span><span>Beginner</span><span>Best –</span></div>
+  </div>
+</section>
+
+<section class="variant">
+  <h2>C. Flat Swiss pixel</h2>
+  <p class="note">Light paper background, huge pixel wordmark, menu as ruled lines, pegs as one solid colour bar. Very modern and clean. Downside: the light menu clashes with the dark game screen unless the game goes light too.</p>
+  <div class="split"><span style="flex:78;background:#F2EFE6"></span><span style="flex:12;background:#161616"></span><span style="flex:10;background:linear-gradient(90deg,#E83B3B 25%,#3F7DE8 25% 50%,#F9D923 50% 75%,#3BB54A 75%)"></span></div>
+  <div class="phone C">
+    <div class="top"><span>LV 1 — BEGINNER</span><span>SOUND ON</span></div>
+    <div class="title">DECODER</div>
+    <div class="sub">Crack the color code.</div>
+    <div class="pegs"><div class="peg r"></div><div class="peg b"></div><div class="peg y"></div><div class="peg g"></div></div>
+    <div class="rule"></div>
+    <div class="btn play">PLAY <i>→</i></div>
+    <div class="btn">HOW TO PLAY <i>?</i></div>
+    <div class="stats"><span>BEST —</span><span>V0.1</span></div>
+  </div>
+</section>
+
+<section class="variant">
+  <h2>D. Handheld LCD</h2>
+  <p class="note">The whole phone is a cream toy shell. The pixel menu sits in an inset screen, with round PLAY / HELP buttons below. Ties in with the GiiKER-style deck. Downside: busier, and the shell eats screen space.</p>
+  <div class="split"><span style="flex:62;background:#D9D4C7"></span><span style="flex:26;background:#1B1F3B"></span><span style="flex:7;background:#E83B3B"></span><span style="flex:5;background:#3F7DE8"></span></div>
+  <div class="phone D">
+    <div class="screen">
+      <div class="title">DECODER</div>
+      <div class="sub">CRACK THE COLOR CODE</div>
+      <div class="pegs"><div class="peg r"></div><div class="peg b"></div><div class="peg y"></div><div class="peg g"></div></div>
+      <div class="stats">LV 1  BEGINNER  BEST -</div>
+    </div>
+    <div class="label">COLOR DECODER · SOUND ON</div>
+    <div class="btns">
+      <div class="round help"><div>?</div>HOW TO</div>
+      <div class="round play"><div>GO</div>PLAY</div>
+    </div>
+    <div class="chip"><span></span><span></span></div>
+  </div>
+</section>
+
+<section class="variant">
+  <h2>E. CRT minimal</h2>
+  <p class="note">Near-black with faint scanlines, a glowing title and a text menu with a cursor, like an old console boot screen. Very atmospheric. Downside: the dim unselected items are low-contrast on a small screen.</p>
+  <div class="split"><span style="flex:88;background:#07080f"></span><span style="flex:6;background:#FFD23F"></span><span style="flex:3;background:#E83B3B"></span><span style="flex:3;background:#5d6598"></span></div>
+  <div class="phone E">
+    <div class="chip">SND: ON</div>
+    <div class="title">DECODER</div>
+    <div class="sub">CRACK THE COLOR CODE</div>
+    <div class="pegs"><div class="peg r"></div><div class="peg b"></div><div class="peg y"></div><div class="peg g"></div></div>
+    <div class="menu">
+      <div class="item on"><b>▶</b>PLAY</div>
+      <div class="item"><b></b>HOW TO PLAY</div>
+    </div>
+    <div class="stats">LV 1 · BEGINNER · BEST -</div>
+    <div class="hint">TAP TO SELECT</div>
+  </div>
+</section>
+
+<section class="variant">
+  <h2>F. Bento arcade</h2>
+  <p class="note">Modern tile grid with pixel type: a big red PLAY tile with the pegs, level and best as tiles, and a progress bar to the next tier. Shows progress best. Downside: most layout work, and less "title screen" feel.</p>
+  <div class="split"><span style="flex:58;background:#12152B"></span><span style="flex:22;background:#E83B3B"></span><span style="flex:12;background:#1f2450"></span><span style="flex:8;background:#3F7DE8"></span></div>
+  <div class="phone F">
+    <div class="head"><div class="title">DECODER</div><div class="chip">♪ On</div></div>
+    <div class="sub">Crack the color code</div>
+    <div class="tiles">
+      <div class="tile hero">
+        <div class="pegs"><div class="peg r"></div><div class="peg b"></div><div class="peg y"></div><div class="peg g"></div></div>
+        <div><div class="big">PLAY</div><small>Level 1 · tap to start</small></div>
+      </div>
+      <div class="tile"><div class="k">LEVEL</div><div class="v">1</div><div class="bar"><i></i></div></div>
+      <div class="tile"><div class="k">BEST</div><div class="v">–</div><div class="k" style="margin-top:12px">BEGINNER</div></div>
+      <div class="tile wide">HOW TO PLAY <span>?</span></div>
+    </div>
+  </div>
+</section>
+
+</div>
+</body>
+</html>

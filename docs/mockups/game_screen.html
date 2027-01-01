@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Color Decoder — Game Screen Options</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=VT323&family=Nunito:wght@400;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: Nunito, system-ui, sans-serif; background: #DAD7D1; color: #1C1B19; padding: 32px 16px; }
+  .variant { max-width: 1100px; margin: 0 auto 48px; }
+  .variant h2 { font-size: 20px; font-weight: 800; }
+  .note { color: #4a4743; margin: 4px 0 6px; max-width: 75ch; }
+  .split { display: flex; height: 10px; border-radius: 5px; overflow: hidden; max-width: 320px; margin: 8px 0 16px; }
+  .phones { display: flex; flex-wrap: wrap; gap: 24px; }
+
+  /* Phone frame: 390x844 scaled to 300 wide */
+  .phone { width: 300px; height: 650px; border-radius: 44px; border: 9px solid #111; overflow: hidden;
+           position: relative; background: var(--page); color: var(--ink); display: flex; flex-direction: column;
+           align-items: center; font-family: var(--body-font); image-rendering: pixelated; }
+
+  /* Stepped "pixel" corner, used on every block */
+  .px { clip-path: polygon(0 var(--s),var(--s) var(--s),var(--s) 0,calc(100% - var(--s)) 0,calc(100% - var(--s)) var(--s),100% var(--s),
+        100% calc(100% - var(--s)),calc(100% - var(--s)) calc(100% - var(--s)),calc(100% - var(--s)) 100%,var(--s) 100%,var(--s) calc(100% - var(--s)),0 calc(100% - var(--s))); --s: 3px; }
+
+  .top { width: 100%; padding: 40px 16px 8px; display: flex; justify-content: space-between; align-items: center; }
+  .title { font-family: var(--head-font); font-size: var(--head-size); letter-spacing: 1px; color: var(--title); }
+  .chip { font-family: var(--head-font); font-size: 8px; padding: 6px 8px; background: var(--panel); color: var(--muted); }
+  .stats { width: 268px; display: flex; justify-content: space-between; font-size: var(--body-size); color: var(--muted); margin: 2px 0 8px; }
+  .stats b { color: var(--ink); font-weight: 400; }
+
+  .board { width: 268px; background: var(--panel); padding: 10px 10px 6px; box-shadow: inset 0 0 0 3px var(--edge); --s: 6px; }
+  .row { display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 6px; }
+  .row.cur { background: var(--cur); box-shadow: inset 0 0 0 2px var(--accent); }
+  .num { width: 14px; font-family: var(--head-font); font-size: 8px; color: var(--muted); }
+  .slot { width: 34px; height: 34px; background: var(--slot); box-shadow: inset 3px 3px 0 var(--slot-sh); }
+  .peg { box-shadow: inset -4px -4px 0 rgba(0,0,0,.28), inset 4px 4px 0 rgba(255,255,255,.35); }
+  .fb { margin-left: auto; display: grid; grid-template-columns: 10px 10px; gap: 4px; }
+  .fb i { width: 10px; height: 10px; background: var(--fb-off); }
+  .fb i.g { background: var(--hit-g); } .fb i.w { background: var(--hit-w); }
+
+  .pal { display: grid; grid-template-columns: repeat(6, 36px); gap: 8px; margin: 14px 0 10px; }
+  .pal .slot { width: 36px; height: 36px; }
+  .btns { display: flex; gap: 10px; }
+  .btn { font-family: var(--head-font); font-size: 10px; padding: 12px 16px; background: var(--panel); color: var(--ink);
+         box-shadow: inset -3px -3px 0 var(--edge); }
+  .btn.go { background: var(--accent); color: var(--on-accent); box-shadow: inset -3px -3px 0 rgba(0,0,0,.3); }
+  .legend { margin-top: 10px; font-size: var(--body-size); color: var(--muted); display: flex; gap: 12px; align-items: center; }
+  .legend i { display: inline-block; width: 9px; height: 9px; margin-right: 4px; }
+
+  /* Peg colours (per variant) */
+  .r{background:var(--c1)} .o{background:var(--c2)} .y{background:var(--c3)} .gr{background:var(--c4)} .b{background:var(--c5)} .p{background:var(--c6)}
+
+  /* ===== A. Retro Console: bold 8-bit primaries on navy ===== */
+  .a { --page:#1B1F3B; --panel:#2B3160; --edge:#11142A; --cur:#353C75; --slot:#141831; --slot-sh:#0A0C1C; --ink:#F4F4F4; --muted:#9AA3D8; --title:#FFD23F;
+       --accent:#FF5964; --on-accent:#fff; --fb-off:#141831; --hit-g:#38E54D; --hit-w:#F4F4F4;
+       --c1:#E83B3B; --c2:#F2911B; --c3:#F9D923; --c4:#3BB54A; --c5:#3F7DE8; --c6:#A74BD9;
+       --head-font:'Press Start 2P'; --head-size:13px; --body-font:'VT323'; --body-size:18px; }
+
+  /* ===== B. Neon Arcade: black CRT with glow + scanlines ===== */
+  .b-v { --page:#07060D; --panel:#110F1F; --edge:#2A1F55; --cur:#1A1530; --slot:#05040A; --slot-sh:#000; --ink:#E8F7FF; --muted:#7C6FB8; --title:#00F0FF;
+       --accent:#FF2ED1; --on-accent:#fff; --fb-off:#1d1933; --hit-g:#39FF14; --hit-w:#FFFFFF;
+       --c1:#FF3864; --c2:#FF9F1C; --c3:#FFF01F; --c4:#39FF14; --c5:#00C2FF; --c6:#B967FF;
+       --head-font:'Press Start 2P'; --head-size:13px; --body-font:'VT323'; --body-size:18px; }
+  .b-v .title { text-shadow: 0 0 6px #00F0FF, 0 0 14px #00F0FF88; }
+  .b-v .peg, .b-v .fb i.g, .b-v .fb i.w { filter: drop-shadow(0 0 4px currentColor); }
+  .b-v .board { box-shadow: inset 0 0 0 2px #7B2FFF, 0 0 18px #7B2FFF55; }
+  .b-v .phone::after { content:''; position:absolute; inset:0; pointer-events:none;
+       background: repeating-linear-gradient(0deg, rgba(0,0,0,.28) 0 1px, transparent 1px 3px); }
+
+  /* ===== C. Cozy Pastel: soft candy colours on cream ===== */
+  .c { --page:#FFF4E6; --panel:#FFE3CC; --edge:#E8BFA0; --cur:#FFD6B8; --slot:#FFF8F0; --slot-sh:#EBCDB4; --ink:#5B4636; --muted:#A4836B; --title:#E57A9A;
+       --accent:#8FC9A9; --on-accent:#2F5543; --fb-off:#F3D3BB; --hit-g:#6CBF84; --hit-w:#FFFFFF;
+       --c1:#F28B9B; --c2:#F7B267; --c3:#F6DF7A; --c4:#9BD39A; --c5:#8AB8F0; --c6:#C4A3E8;
+       --head-font:'Silkscreen'; --head-size:18px; --body-font:'Silkscreen'; --body-size:11px; }
+  .c .fb i.w { box-shadow: inset 0 0 0 2px #E8BFA0; }
+
+  /* ===== D. Handheld LCD: olive screen inside a grey device shell ===== */
+  .d { --page:#C9C6BE; --panel:#9BBC0F; --edge:#306230; --cur:#8BAC0F; --slot:#8BAC0F; --slot-sh:#5E7D0A; --ink:#0F380F; --muted:#306230; --title:#3A2E8C;
+       --accent:#A3195B; --on-accent:#fff; --fb-off:#7E9C0E; --hit-g:#0F380F; --hit-w:#E9F5B5;
+       --c1:#D1453B; --c2:#E08A2E; --c3:#E8D33A; --c4:#2F8A3B; --c5:#2F5FB3; --c6:#7A3FA0;
+       --head-font:'Press Start 2P'; --head-size:12px; --body-font:'VT323'; --body-size:18px; }
+  .d .stats { color:#4a4743; } .d .stats b { color:#1C1B19; }
+  .d .chip { background:#A9A69E; color:#3A2E8C; }
+  .d .btn { background:#A9A69E; color:#1C1B19; box-shadow: inset -3px -3px 0 #7E7B74; }
+  .d .board { box-shadow: inset 0 0 0 3px #306230, 0 0 0 8px #5E5B66; margin-top: 6px; }
+
+  /* ===== E. Pixel Paper: ink-on-graph-paper notebook ===== */
+  .e { --page:#F7F3E8; --panel:#FFFFFF; --edge:#2B2B2B; --cur:#FFF6C9; --slot:#F7F3E8; --slot-sh:#D9D3C2; --ink:#2B2B2B; --muted:#7A746A; --title:#2B2B2B;
+       --accent:#2B2B2B; --on-accent:#F7F3E8; --fb-off:#E6E0D0; --hit-g:#2FA84F; --hit-w:#FFFFFF;
+       --c1:#E5484D; --c2:#F5A524; --c3:#F2D543; --c4:#46A758; --c5:#3E63DD; --c6:#8E4EC6;
+       --head-font:'Silkscreen'; --head-size:20px; --body-font:'Silkscreen'; --body-size:11px; }
+  .e .phone { background-image: linear-gradient(#E4DECF 1px, transparent 1px), linear-gradient(90deg, #E4DECF 1px, transparent 1px); background-size: 12px 12px; }
+  .e .peg { box-shadow: inset 0 0 0 3px #2B2B2B, inset -6px -6px 0 rgba(0,0,0,.15); }
+  .e .fb i { box-shadow: inset 0 0 0 2px #2B2B2B; }
+  .e .board { box-shadow: inset 0 0 0 3px #2B2B2B, 4px 4px 0 #2B2B2B; }
+  .e .btn { box-shadow: inset 0 0 0 3px #2B2B2B; }
+  .e .row.cur { box-shadow: inset 0 0 0 2px #2B2B2B; }
+</style>
+</head>
+<body>
+
+<!-- Same mid-game state everywhere. Secret (hidden): red blue yellow green. -->
+<template id="game">
+  <div class="top"><span class="chip px">LV 12</span><span class="title">DECODER</span><span class="chip px">||</span></div>
+  <div class="stats"><span>STEP <b>4</b>/7</span><span>BEST <b>3</b></span></div>
+  <div class="board px">
+    <div class="row"><span class="num">1</span><span class="slot px peg r"></span><span class="slot px peg r"></span><span class="slot px peg p"></span><span class="slot px peg o"></span><span class="fb"><i class="g"></i><i></i><i></i><i></i></span></div>
+    <div class="row"><span class="num">2</span><span class="slot px peg r"></span><span class="slot px peg y"></span><span class="slot px peg b"></span><span class="slot px peg p"></span><span class="fb"><i class="g"></i><i class="w"></i><i class="w"></i><i></i></span></div>
+    <div class="row"><span class="num">3</span><span class="slot px peg r"></span><span class="slot px peg b"></span><span class="slot px peg gr"></span><span class="slot px peg y"></span><span class="fb"><i class="g"></i><i class="g"></i><i class="w"></i><i class="w"></i></span></div>
+    <div class="row cur px"><span class="num">4</span><span class="slot px peg r"></span><span class="slot px peg b"></span><span class="slot px peg y"></span><span class="slot px"></span><span class="fb"><i></i><i></i><i></i><i></i></span></div>
+    <div class="row"><span class="num">5</span><span class="slot px"></span><span class="slot px"></span><span class="slot px"></span><span class="slot px"></span><span class="fb"><i></i><i></i><i></i><i></i></span></div>
+    <div class="row"><span class="num">6</span><span class="slot px"></span><span class="slot px"></span><span class="slot px"></span><span class="slot px"></span><span class="fb"><i></i><i></i><i></i><i></i></span></div>
+    <div class="row"><span class="num">7</span><span class="slot px"></span><span class="slot px"></span><span class="slot px"></span><span class="slot px"></span><span class="fb"><i></i><i></i><i></i><i></i></span></div>
+  </div>
+  <div class="pal"><span class="slot px peg r"></span><span class="slot px peg o"></span><span class="slot px peg y"></span><span class="slot px peg gr"></span><span class="slot px peg b"></span><span class="slot px peg p"></span></div>
+  <div class="btns"><span class="btn px">UNDO</span><span class="btn go px">CHECK</span></div>
+  <div class="legend"><span><i style="background:var(--hit-g)"></i>RIGHT SPOT</span><span><i style="background:var(--hit-w);outline:1px solid var(--muted)"></i>WRONG SPOT</span></div>
+</template>
+
+<section class="variant a">
+  <h2>A. Retro Console</h2>
+  <p class="note">Bold 8-bit primaries on deep navy, chunky Press Start 2P headings. Most "classic video game" feel; downside: dark-only by nature, and the heading font is wide and gets cramped on small phones.</p>
+  <div class="split"><span style="flex:55;background:#1B1F3B"></span><span style="flex:30;background:#2B3160"></span><span style="flex:10;background:#F9D923"></span><span style="flex:5;background:#FF5964"></span></div>
+  <div class="phones"><div class="phone" data-t="game"></div></div>
+</section>
+
+<section class="variant b-v">
+  <h2>B. Neon Arcade</h2>
+  <p class="note">Black CRT with scanlines and glowing pegs. Most eye-catching in screenshots and ads; downside: glow and scanlines cost some colour clarity, and that's the main job in a colour game.</p>
+  <div class="split"><span style="flex:70;background:#07060D"></span><span style="flex:15;background:#110F1F"></span><span style="flex:8;background:#00F0FF"></span><span style="flex:7;background:#FF2ED1"></span></div>
+  <div class="phones"><div class="phone" data-t="game"></div></div>
+</section>
+
+<section class="variant c">
+  <h2>C. Cozy Pastel</h2>
+  <p class="note">Soft candy colours on cream with the rounder Silkscreen font. Friendly and calm; downside: pastel pegs sit closer together in tone (yellow/orange, blue/purple), so colour-blind players will struggle more.</p>
+  <div class="split"><span style="flex:50;background:#FFF4E6"></span><span style="flex:35;background:#FFE3CC"></span><span style="flex:8;background:#E57A9A"></span><span style="flex:7;background:#8FC9A9"></span></div>
+  <div class="phones"><div class="phone" data-t="game"></div></div>
+</section>
+
+<section class="variant d">
+  <h2>D. Handheld LCD</h2>
+  <p class="note">The board is an olive LCD screen set into a grey plastic shell, like a 90s handheld. Strongest nostalgia; downside: green behind every peg tints the colours, and it leans hardest on one recognisable era look.</p>
+  <div class="split"><span style="flex:45;background:#C9C6BE"></span><span style="flex:40;background:#9BBC0F"></span><span style="flex:10;background:#306230"></span><span style="flex:5;background:#A3195B"></span></div>
+  <div class="phones"><div class="phone" data-t="game"></div></div>
+</section>
+
+<section class="variant e">
+  <h2>E. Pixel Paper</h2>
+  <p class="note">Black ink outlines on graph paper, hard drop shadows. Cleanest colour reading and the most distinctive; downside: reads as a puzzle book more than a video game, so it's less "retro".</p>
+  <div class="split"><span style="flex:55;background:#F7F3E8"></span><span style="flex:25;background:#FFFFFF"></span><span style="flex:15;background:#2B2B2B"></span><span style="flex:5;background:#F2D543"></span></div>
+  <div class="phones"><div class="phone" data-t="game"></div></div>
+</section>
+
+<script>
+  document.querySelectorAll('.phone').forEach(p =>
+    p.appendChild(document.getElementById(p.dataset.t).content.cloneNode(true)));
+</script>
+</body>
+</html>

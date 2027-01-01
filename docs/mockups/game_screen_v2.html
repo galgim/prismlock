@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Color Decoder — Game Screen v2 (handheld controls)</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=VT323&family=Nunito:wght@400;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: Nunito, system-ui, sans-serif; background: #DAD7D1; color: #1C1B19; padding: 32px 16px; }
+  .variant { max-width: 1100px; margin: 0 auto 48px; }
+  .variant h2 { font-size: 20px; font-weight: 800; }
+  .note { color: #4a4743; margin: 4px 0 6px; max-width: 75ch; }
+  .split { display: flex; height: 10px; border-radius: 5px; overflow: hidden; max-width: 320px; margin: 8px 0 16px; }
+  .phones { display: flex; flex-wrap: wrap; gap: 24px; }
+
+  /* Phone frame: 390x844 scaled to 300 wide */
+  .phone { width: 300px; height: 650px; border-radius: 44px; border: 9px solid #111; overflow: hidden;
+           position: relative; background: var(--page); color: var(--ink); display: flex; flex-direction: column;
+           align-items: center; font-family: var(--body-font); }
+
+  /* Stepped "pixel" corners */
+  .px { --s: 3px; clip-path: polygon(0 var(--s),var(--s) var(--s),var(--s) 0,calc(100% - var(--s)) 0,calc(100% - var(--s)) var(--s),100% var(--s),
+        100% calc(100% - var(--s)),calc(100% - var(--s)) calc(100% - var(--s)),calc(100% - var(--s)) 100%,var(--s) 100%,var(--s) calc(100% - var(--s)),0 calc(100% - var(--s))); }
+  /* Pixel circle (8x8 grid) */
+  .pxc { clip-path: polygon(25% 0,75% 0,75% 12.5%,87.5% 12.5%,87.5% 25%,100% 25%,100% 75%,87.5% 75%,87.5% 87.5%,75% 87.5%,75% 100%,
+         25% 100%,25% 87.5%,12.5% 87.5%,12.5% 75%,0 75%,0 25%,12.5% 25%,12.5% 12.5%,25% 12.5%); }
+
+  .top { width: 100%; padding: 38px 16px 6px; display: flex; justify-content: space-between; align-items: center; }
+  .title { font-family: var(--head-font); font-size: var(--head-size); letter-spacing: 1px; color: var(--title); }
+  .chip { font-family: var(--head-font); font-size: 8px; padding: 6px 8px; background: var(--panel); color: var(--muted); }
+  .stats { width: 262px; display: flex; justify-content: space-between; font-size: var(--body-size); color: var(--muted); margin: 0 0 6px; }
+  .stats b { color: var(--ink); font-weight: 400; }
+
+  .board { width: 262px; background: var(--panel); padding: 8px 8px 4px; box-shadow: inset 0 0 0 3px var(--edge); --s: 6px; }
+  .row { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 6px; }
+  .row.cur { background: var(--cur); box-shadow: inset 0 0 0 2px var(--accent); }
+  .num { width: 14px; font-family: var(--head-font); font-size: 8px; color: var(--muted); }
+  .slot { width: 30px; height: 30px; background: var(--slot); box-shadow: inset 3px 3px 0 var(--slot-sh); position: relative; }
+  .peg { box-shadow: inset -4px -4px 0 rgba(0,0,0,.28), inset 4px 4px 0 rgba(255,255,255,.35); }
+  .slot.sel { outline: 3px solid var(--accent); outline-offset: 2px; clip-path: none; animation: blink 1s steps(1) infinite; }
+  .slot.preview { opacity: .55; }
+  @keyframes blink { 50% { outline-color: transparent; } }
+  .fb { margin-left: auto; display: grid; grid-template-columns: 9px 9px; gap: 4px; }
+  .fb i { width: 9px; height: 9px; background: var(--fb-off); }
+  .fb i.g { background: var(--hit-g); } .fb i.w { background: var(--hit-w); }
+
+  /* ===== Control deck ===== */
+  .deck { margin-top: auto; width: 100%; height: 196px; background: var(--deck); box-shadow: inset 0 4px 0 var(--deck-edge);
+          display: flex; justify-content: space-around; align-items: center; padding: 10px 10px 28px; }
+  .ctl { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .lbl { font-family: var(--head-font); font-size: 7px; color: var(--deck-ink); letter-spacing: 1px; }
+
+  .arrows { display: flex; gap: 6px; }
+  .abtn { width: 36px; height: 40px; background: var(--btn); box-shadow: inset -3px -4px 0 var(--btn-sh), inset 3px 3px 0 rgba(255,255,255,.2);
+          display: grid; place-items: center; }
+  .tri { width: 12px; height: 14px; background: var(--btn-ink);
+         clip-path: polygon(0 37.5%,25% 37.5%,25% 25%,50% 25%,50% 12.5%,75% 12.5%,75% 0,100% 0,100% 100%,75% 100%,75% 87.5%,50% 87.5%,50% 75%,25% 75%,25% 62.5%,0 62.5%); }
+  .tri.r { transform: scaleX(-1); }
+
+  .dial { position: relative; width: 116px; height: 116px; }
+  .tick { position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px;
+          transform: rotate(var(--a)) translateY(-50px) rotate(calc(-1 * var(--a)));
+          box-shadow: inset -2px -2px 0 rgba(0,0,0,.3); }
+  .tick.on { width: 16px; height: 16px; margin: -8px; outline: 2px solid var(--deck-ink); outline-offset: 1px; }
+  .knob-shadow { position: absolute; inset: 22px 22px 18px; background: var(--knob-sh); }
+  .knob { position: absolute; inset: 20px 22px 22px 20px; background: var(--knob);
+          box-shadow: inset -6px -6px 0 var(--knob-sh), inset 6px 6px 0 rgba(255,255,255,.25);
+          transform: rotate(var(--turn)); }
+  .knob::before { content: ''; position: absolute; left: 50%; top: 6px; width: 8px; height: 16px; margin-left: -4px; background: var(--pointer); }
+  .knob::after { content: ''; position: absolute; inset: 26px; background: var(--knob-sh); opacity: .5; }
+
+  .go { width: 62px; height: 62px; background: var(--go); display: grid; place-items: center;
+        box-shadow: inset -5px -6px 0 rgba(0,0,0,.3), inset 5px 5px 0 rgba(255,255,255,.3);
+        font-family: var(--head-font); font-size: 10px; color: var(--go-ink); }
+
+  .r{background:var(--c1)} .o{background:var(--c2)} .y{background:var(--c3)} .gr{background:var(--c4)} .bl{background:var(--c5)} .p{background:var(--c6)}
+
+  /* ===== A. Retro Console ===== */
+  .a { --page:#1B1F3B; --panel:#2B3160; --edge:#11142A; --cur:#353C75; --slot:#141831; --slot-sh:#0A0C1C; --ink:#F4F4F4; --muted:#9AA3D8; --title:#FFD23F;
+       --accent:#FFD23F; --fb-off:#141831; --hit-g:#38E54D; --hit-w:#F4F4F4;
+       --deck:#2B3160; --deck-edge:#3C4485; --deck-ink:#9AA3D8; --btn:#454E94; --btn-sh:#1B1F3B; --btn-ink:#F4F4F4;
+       --knob:#5A64B5; --knob-sh:#232857; --pointer:#FFD23F; --go:#FF5964; --go-ink:#fff;
+       --c1:#E83B3B; --c2:#F2911B; --c3:#F9D923; --c4:#3BB54A; --c5:#3F7DE8; --c6:#A74BD9;
+       --head-font:'Press Start 2P'; --head-size:13px; --body-font:'VT323'; --body-size:18px; }
+
+  /* ===== C. Cozy Pastel ===== */
+  .c { --page:#FFF4E6; --panel:#FFE3CC; --edge:#E8BFA0; --cur:#FFD6B8; --slot:#FFF8F0; --slot-sh:#EBCDB4; --ink:#5B4636; --muted:#A4836B; --title:#E57A9A;
+       --accent:#E57A9A; --fb-off:#F3D3BB; --hit-g:#6CBF84; --hit-w:#FFFFFF;
+       --deck:#F7CDB0; --deck-edge:#E8B391; --deck-ink:#8C6A52; --btn:#FFF4E6; --btn-sh:#D9A988; --btn-ink:#8C6A52;
+       --knob:#FFF8F0; --knob-sh:#D9A988; --pointer:#E57A9A; --go:#8FC9A9; --go-ink:#2F5543;
+       --c1:#F28B9B; --c2:#F7B267; --c3:#F6DF7A; --c4:#9BD39A; --c5:#8AB8F0; --c6:#C4A3E8;
+       --head-font:'Silkscreen'; --head-size:18px; --body-font:'Silkscreen'; --body-size:11px; }
+  .c .fb i.w { box-shadow: inset 0 0 0 2px #E8BFA0; }
+  .c .lbl, .c .go, .c .chip { font-weight: 700; font-size: 9px; }
+</style>
+</head>
+<body>
+
+<!-- Same mid-game state in both. Cursor is on slot 4; knob is turned to green, shown as a faded preview. -->
+<template id="game">
+  <div class="top"><span class="chip px">LV 12</span><span class="title">DECODER</span><span class="chip px">||</span></div>
+  <div class="stats"><span>STEP <b>4</b>/7</span><span>BEST <b>3</b></span></div>
+  <div class="board px">
+    <div class="row"><span class="num">1</span><span class="slot px peg r"></span><span class="slot px peg r"></span><span class="slot px peg p"></span><span class="slot px peg o"></span><span class="fb"><i class="g"></i><i></i><i></i><i></i></span></div>
+    <div class="row"><span class="num">2</span><span class="slot px peg r"></span><span class="slot px peg y"></span><span class="slot px peg bl"></span><span class="slot px peg p"></span><span class="fb"><i class="g"></i><i class="w"></i><i class="w"></i><i></i></span></div>
+    <div class="row"><span class="num">3</span><span class="slot px peg r"></span><span class="slot px peg bl"></span><span class="slot px peg gr"></span><span class="slot px peg y"></span><span class="fb"><i class="g"></i><i class="g"></i><i class="w"></i><i class="w"></i></span></div>
+    <div class="row cur px"><span class="num">4</span><span class="slot px peg r"></span><span class="slot px peg bl"></span><span class="slot px peg y"></span><span class="slot peg gr preview sel"></span><span class="fb"><i></i><i></i><i></i><i></i></span></div>
+    <div class="row"><span class="num">5</span><span class="slot px"></span><span class="slot px"></span><span class="slot px"></span><span class="slot px"></span><span class="fb"><i></i><i></i><i></i><i></i></span></div>
+    <div class="row"><span class="num">6</span><span class="slot px"></span><span class="slot px"></span><span class="slot px"></span><span class="slot px"></span><span class="fb"><i></i><i></i><i></i><i></i></span></div>
+    <div class="row"><span class="num">7</span><span class="slot px"></span><span class="slot px"></span><span class="slot px"></span><span class="slot px"></span><span class="fb"><i></i><i></i><i></i><i></i></span></div>
+  </div>
+
+  <div class="deck">
+    <div class="ctl">
+      <div class="arrows"><span class="abtn px"><i class="tri"></i></span><span class="abtn px"><i class="tri r"></i></span></div>
+      <span class="lbl">SLOT</span>
+    </div>
+    <div class="ctl">
+      <div class="dial">
+        <span class="tick px r"  style="--a:-150deg"></span>
+        <span class="tick px o"  style="--a:-90deg"></span>
+        <span class="tick px y"  style="--a:-30deg"></span>
+        <span class="tick px gr on" style="--a:30deg"></span>
+        <span class="tick px bl" style="--a:90deg"></span>
+        <span class="tick px p"  style="--a:150deg"></span>
+        <span class="knob-shadow pxc"></span>
+        <span class="knob pxc" style="--turn:30deg"></span>
+      </div>
+      <span class="lbl">COLOR</span>
+    </div>
+    <div class="ctl">
+      <span class="go pxc">GO</span>
+      <span class="lbl">SUBMIT</span>
+    </div>
+  </div>
+</template>
+
+<section class="variant a">
+  <h2>A. Retro Console + handheld deck</h2>
+  <p class="note">Navy body, knob in the middle with the 6 colours around it, slot arrows left, red GO right. Downside: the deck takes about 30% of the screen, so the board rows shrink a little (38px vs 46px).</p>
+  <div class="split"><span style="flex:45;background:#1B1F3B"></span><span style="flex:40;background:#2B3160"></span><span style="flex:8;background:#FFD23F"></span><span style="flex:7;background:#FF5964"></span></div>
+  <div class="phones"><div class="phone" data-t="game"></div></div>
+</section>
+
+<section class="variant c">
+  <h2>C. Cozy Pastel + handheld deck</h2>
+  <p class="note">Peach body, cream knob with a pink pointer, mint GO. Downside: same space cost as A, and cream knob on peach is lower contrast, so the controls read as softer.</p>
+  <div class="split"><span style="flex:40;background:#FFF4E6"></span><span style="flex:45;background:#F7CDB0"></span><span style="flex:8;background:#E57A9A"></span><span style="flex:7;background:#8FC9A9"></span></div>
+  <div class="phones"><div class="phone" data-t="game"></div></div>
+</section>
+
+<script>
+  document.querySelectorAll('.phone').forEach(p =>
+    p.appendChild(document.getElementById(p.dataset.t).content.cloneNode(true)));
+</script>
+</body>
+</html>

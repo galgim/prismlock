@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decoder Menu: Merged Styles</title>
+<link href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Space Grotesk", system-ui, sans-serif; background: #0d0f1e; color: #e8eaf6; padding: 32px 16px; }
+  h1 { max-width: 1100px; margin: 0 auto 6px; font-size: 22px; }
+  .intro { max-width: 1100px; margin: 0 auto 32px; color: #9aa3d8; }
+  .grid { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 40px 24px; }
+  .variant h2 { font-size: 17px; margin-bottom: 4px; }
+  .note { color: #9aa3d8; font-size: 13px; line-height: 1.4; min-height: 72px; margin-bottom: 14px; }
+  .phone { width: 300px; height: 650px; border-radius: 44px; border: 9px solid #000; overflow: hidden; position: relative; display: flex; flex-direction: column; align-items: stretch; }
+
+  /* Shared pieces */
+  .j { font-family: "Jersey 10", monospace; line-height: .9; }
+  .k { font: 700 9px "Space Grotesk"; letter-spacing: 2px; text-transform: uppercase; }
+  .pegs { display: flex; gap: 6px; }
+  .peg { width: 26px; height: 26px; border-radius: 5px; }
+  .r { background: #E83B3B; } .b { background: #3F7DE8; } .y { background: #F9D923; } .g { background: #3BB54A; }
+  .bar { height: 6px; border-radius: 6px; overflow: hidden; background: rgba(0,0,0,.35); }
+  .bar i { display: block; width: 5%; height: 100%; background: #38E54D; }
+  .tile { border-radius: 14px; padding: 12px; }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .span { grid-column: span 2; }
+  .grille { display: flex; gap: 14px; justify-content: center; }
+  .grille span { width: 40px; height: 8px; border-radius: 8px; transform: rotate(-22deg); }
+
+  /* ---------- 1. Cream shell, bento inside the screen ---------- */
+  .v1 { background: #D9D4C7; padding: 56px 16px 0; }
+  .v1 .screen { background: #12152B; border-radius: 12px 12px 36px 12px; padding: 14px; box-shadow: inset 0 0 0 6px #33333d; }
+  .v1 .top { display: flex; justify-content: space-between; align-items: baseline; padding: 4px 4px 10px; }
+  .v1 .title { font-size: 40px; color: #FFD23F; }
+  .v1 .hero { background: #E83B3B; height: 150px; display: flex; flex-direction: column; justify-content: space-between; }
+  .v1 .hero .pegs { background: #12152B; padding: 6px; border-radius: 10px; align-self: flex-start; }
+  .v1 .hero .j { font-size: 52px; color: #fff; }
+  .v1 .stat { background: #1f2450; }
+  .v1 .stat .j { font-size: 34px; color: #fff; margin: 4px 0 6px; }
+  .v1 .label { text-align: center; color: #6b6656; margin: 14px 0 26px; }
+  .v1 .keys { display: flex; justify-content: center; gap: 40px; }
+  .v1 .key { display: flex; flex-direction: column; align-items: center; gap: 8px; color: #6b6656; }
+  .v1 .key div { width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 26px; box-shadow: 0 5px 0 rgba(0,0,0,.25); }
+  .v1 .grille { margin-top: 30px; } .v1 .grille span { background: #a9a395; }
+
+  /* ---------- 2. Navy shell, bento tiles as hardware keys ---------- */
+  .v2 { background: #1B1F3B; padding: 30px 16px 0; justify-content: center; }
+  .v2 .screen { background: #0b0d1c; border-radius: 12px 12px 30px 12px; padding: 40px 16px; box-shadow: inset 0 0 0 4px #2B3160; text-align: center; }
+  .v2 .title { font-size: 58px; color: #FFD23F; }
+  .v2 .sub { color: #9AA3D8; margin: 6px 0 16px; }
+  .v2 .pegs { justify-content: center; }
+  .v2 .tiles { margin-top: 18px; gap: 10px; }
+  .v2 .key { border-radius: 14px; box-shadow: 0 6px 0 rgba(0,0,0,.45); }
+  .v2 .play { background: #E83B3B; height: 84px; display: flex; justify-content: space-between; align-items: center; }
+  .v2 .play .j { font-size: 46px; color: #fff; }
+  .v2 .play small { color: rgba(255,255,255,.85); font-size: 11px; text-align: right; }
+  .v2 .stat { background: #2B3160; }
+  .v2 .stat .j { font-size: 30px; color: #fff; margin: 4px 0 6px; }
+  .v2 .help { background: #3F7DE8; display: flex; justify-content: space-between; align-items: center; }
+  .v2 .help .j { font-size: 26px; color: #fff; }
+  .v2 .snd { background: #2B3160; display: flex; justify-content: space-between; align-items: center; }
+  .v2 .snd .j { font-size: 26px; color: #c9cff5; }
+
+  /* ---------- 3. Cream shell, screen = title, keypad = bento ---------- */
+  .v3 { background: #E4DFD2; padding: 30px 18px 0; justify-content: center; }
+  .v3 .screen { background: #12152B; border-radius: 12px 12px 36px 12px; padding: 44px 18px 26px; box-shadow: inset 0 0 0 6px #33333d; }
+  .v3 .title { font-size: 64px; color: #FFD23F; }
+  .v3 .sub { color: #9AA3D8; margin: 4px 0 18px; }
+  .v3 .row { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; color: #9AA3D8; }
+  .v3 .bar { margin-top: 8px; }
+  .v3 .label { text-align: center; color: #7a7464; margin: 16px 0 20px; }
+  .v3 .grille { margin-top: 34px; } .v3 .grille span { background: #b9b3a4; }
+  .v3 .tiles { gap: 10px; }
+  .v3 .key { border-radius: 16px; box-shadow: 0 6px 0 rgba(0,0,0,.22); }
+  .v3 .play { background: #E83B3B; height: 78px; display: grid; place-items: center; }
+  .v3 .play .j { font-size: 44px; color: #fff; }
+  .v3 .help { background: #3F7DE8; height: 58px; display: grid; place-items: center; }
+  .v3 .snd { background: #C9C3B4; height: 58px; display: grid; place-items: center; }
+  .v3 .help .j, .v3 .snd .j { font-size: 24px; color: #fff; }
+  .v3 .snd .j { color: #5c5748; }
+
+  /* ---------- 4. Navy shell, light paper screen (Swiss inside) ---------- */
+  .v4 { background: #12152B; padding: 56px 16px 0; }
+  .v4 .screen { background: #F2EFE6; border-radius: 12px 12px 36px 12px; padding: 16px; box-shadow: inset 0 0 0 5px #2B3160; color: #161616; }
+  .v4 .top { display: flex; justify-content: space-between; color: #555; }
+  .v4 .title { font-size: 64px; margin-top: 18px; }
+  .v4 .sub { color: #555; margin: 2px 0 14px; font-size: 12px; }
+  .v4 .pegs { gap: 0; } .v4 .peg { width: 25%; height: 34px; border-radius: 0; }
+  .v4 .tiles { margin-top: 12px; }
+  .v4 .stat { background: #161616; color: #fff; border-radius: 10px; }
+  .v4 .stat .j { font-size: 30px; margin: 4px 0 6px; }
+  .v4 .stat .bar { background: #333; }
+  .v4 .keys { display: flex; justify-content: center; align-items: flex-end; gap: 34px; margin-top: 28px; }
+  .v4 .key { display: flex; flex-direction: column; align-items: center; gap: 8px; color: #9AA3D8; }
+  .v4 .key div { border-radius: 50%; display: grid; place-items: center; color: #fff; box-shadow: 0 5px 0 rgba(0,0,0,.45); }
+  .v4 .go div { width: 84px; height: 84px; background: #E83B3B; font-size: 34px; }
+  .v4 .sm div { width: 50px; height: 50px; background: #3F7DE8; font-size: 22px; margin-bottom: 8px; }
+  .v4 .grille { margin-top: 22px; } .v4 .grille span { background: #2B3160; }
+
+  /* ---------- 5. Mirrors the game screen: bento up top, control deck below ---------- */
+  .v5 { background: #1B1F3B; }
+  .v5 .upper { padding: 0 16px; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+  .v5 .top { display: flex; justify-content: space-between; align-items: baseline; }
+  .v5 .title { font-size: 48px; color: #FFD23F; }
+  .v5 .sub { color: #9AA3D8; margin: 2px 0 14px; }
+  .v5 .hero { background: #2B3160; display: flex; justify-content: space-between; align-items: center; }
+  .v5 .hero .pegs { gap: 5px; }
+  .v5 .stat { background: #2B3160; }
+  .v5 .stat .j { font-size: 32px; color: #fff; margin: 4px 0 6px; }
+  .v5 .deck { background: #12152B; border-top: 3px solid #3C4485; height: 238px; position: relative; padding: 10px 12px; }
+  .v5 .tabs { display: flex; justify-content: space-between; }
+  .v5 .tab { width: 110px; height: 34px; border-radius: 8px; background: #3F7DE8; display: grid; place-items: center; box-shadow: 0 4px 0 rgba(0,0,0,.4); }
+  .v5 .tab .j { font-size: 20px; color: #fff; }
+  .v5 .go { width: 112px; height: 112px; border-radius: 50%; background: #E83B3B; margin: 22px auto 0; display: grid; place-items: center; box-shadow: 0 6px 0 rgba(0,0,0,.45); }
+  .v5 .go .j { font-size: 40px; color: #fff; }
+  .v5 .cap { text-align: center; color: #9AA3D8; margin-top: 12px; }
+</style>
+</head>
+<body>
+<h1>Decoder menu: Swiss font + handheld LCD + bento, 5 merges</h1>
+<p class="intro">Every version uses Jersey 10 (the Flat Swiss font) for titles and numbers, a handheld shell or deck, and bento tiles with the level progress bar. Same content: title, four pegs, Play, How to play, level / tier / best, sound. Pegs stay flat, solid colours.</p>
+
+<div class="grid">
+
+<section class="variant">
+  <h2>1. Cream handheld, bento on the screen</h2>
+  <p class="note">D's cream shell, with F's tiles inside the screen. Round keys below for HOW TO and SOUND. The most toy-like option. Downside: the tiles are small because the shell takes space.</p>
+  <div class="phone v1">
+    <div class="screen">
+      <div class="top"><div class="j title">DECODER</div><div class="k" style="color:#9AA3D8">Lv 1</div></div>
+      <div class="tiles">
+        <div class="tile hero span"><div class="pegs"><div class="peg r"></div><div class="peg b"></div><div class="peg y"></div><div class="peg g"></div></div><div class="j">PLAY</div></div>
+        <div class="tile stat"><div class="k" style="color:#9AA3D8">Level</div><div class="j">1</div><div class="bar"><i></i></div></div>
+        <div class="tile stat"><div class="k" style="color:#9AA3D8">Best</div><div class="j">—</div><div class="k" style="color:#9AA3D8">Beginner</div></div>
+      </div>
+    </div>
+    <div class="k label">Color Decoder</div>
+    <div class="keys">
+      <div class="key"><div class="j" style="background:#3F7DE8">?</div><span class="k">How to</span></div>
+      <div class="key"><div class="j" style="background:#8f8a7c">♪</div><span class="k">Sound on</span></div>
+    </div>
+    <div class="grille"><span></span><span></span></div>
+  </div>
+</section>
+
+<section class="variant">
+  <h2>2. Navy handheld, tiles as keys</h2>
+  <p class="note">The same navy as the game screen. The screen shows only the title and pegs, and the bento tiles sit below as chunky physical keys. Matches the game screen best of the shell options. Downside: less of D's warm toy feel.</p>
+  <div class="phone v2">
+    <div class="screen">
+      <div class="j title">DECODER</div>
+      <div class="k sub">Crack the color code</div>
+      <div class="pegs"><div class="peg r"></div><div class="peg b"></div><div class="peg y"></div><div class="peg g"></div></div>
+    </div>
+    <div class="tiles">
+      <div class="tile key play span"><div class="j">PLAY</div><small>Level 1<br>Beginner</small></div>
+      <div class="tile key stat"><div class="k" style="color:#9AA3D8">Level</div><div class="j">1</div><div class="bar"><i></i></div></div>
+      <div class="tile key stat"><div class="k" style="color:#9AA3D8">Best</div><div class="j">—</div><div class="k" style="color:#9AA3D8">Beginner</div></div>
+      <div class="tile key help"><div class="j">HOW TO</div><div class="j">?</div></div>
+      <div class="tile key snd"><div class="j">SOUND</div><div class="k">On</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="variant">
+  <h2>3. Cream handheld, bento keypad</h2>
+  <p class="note">The screen holds a big Swiss-style title, the pegs and the level bar. Below it, a bento keypad: a wide red PLAY key, plus HOW TO and SOUND keys. Clean and very readable. Downside: the cream shell is a big jump from the dark game screen.</p>
+  <div class="phone v3">
+    <div class="screen">
+      <div class="j title">DECODER</div>
+      <div class="k sub">Crack the color code</div>
+      <div class="pegs"><div class="peg r"></div><div class="peg b"></div><div class="peg y"></div><div class="peg g"></div></div>
+      <div class="row"><span class="k">Lv 1 · Beginner</span><span class="k">Best —</span></div>
+      <div class="bar"><i></i></div>
+    </div>
+    <div class="k label">Color Decoder</div>
+    <div class="tiles">
+      <div class="key play span"><div class="j">PLAY</div></div>
+      <div class="key help"><div class="j">HOW TO</div></div>
+      <div class="key snd"><div class="j">SOUND ON</div></div>
+    </div>
+    <div class="grille"><span></span><span></span></div>
+  </div>
+</section>
+
+<section class="variant">
+  <h2>4. Navy handheld, paper screen</h2>
+  <p class="note">Flat Swiss lives inside the screen: paper background, huge black title, solid peg bar, black stat tiles. Round GO and ? keys below. The most "designed" option. Downside: the light screen is the brightest thing in the app.</p>
+  <div class="phone v4">
+    <div class="screen">
+      <div class="top"><span class="k">Lv 1 — Beginner</span><span class="k">Sound on</span></div>
+      <div class="j title">DECODER</div>
+      <div class="sub">Crack the color code.</div>
+      <div class="pegs"><div class="peg r"></div><div class="peg b"></div><div class="peg y"></div><div class="peg g"></div></div>
+      <div class="tiles">
+        <div class="tile stat"><div class="k" style="color:#aaa">Level</div><div class="j">1</div><div class="bar"><i></i></div></div>
+        <div class="tile stat"><div class="k" style="color:#aaa">Best</div><div class="j">—</div><div class="k" style="color:#aaa">Beginner</div></div>
+      </div>
+    </div>
+    <div class="keys">
+      <div class="key sm"><div class="j">?</div><span class="k">How to</span></div>
+      <div class="key go"><div class="j">GO</div><span class="k">Play</span></div>
+    </div>
+    <div class="grille"><span></span><span></span></div>
+  </div>
+</section>
+
+<section class="variant">
+  <h2>5. Mirrors the game screen</h2>
+  <p class="note">The top half is bento tiles. The bottom half is the same control deck as the game: shoulder tabs for HOW TO and SOUND, and the round GO button as PLAY. The menu teaches the controls before the first round. Downside: no visible shell, so less of the handheld look.</p>
+  <div class="phone v5">
+    <div class="upper">
+      <div class="top"><div class="j title">DECODER</div><span class="k" style="color:#9AA3D8">Lv 1</span></div>
+      <div class="k sub">Crack the color code</div>
+      <div class="tiles">
+        <div class="tile hero span"><div class="pegs"><div class="peg r"></div><div class="peg b"></div><div class="peg y"></div><div class="peg g"></div></div><span class="k" style="color:#9AA3D8">Beginner</span></div>
+        <div class="tile stat"><div class="k" style="color:#9AA3D8">Level</div><div class="j">1</div><div class="bar"><i></i></div></div>
+        <div class="tile stat"><div class="k" style="color:#9AA3D8">Best</div><div class="j">—</div><div class="k" style="color:#9AA3D8">steps</div></div>
+      </div>
+    </div>
+    <div class="deck">
+      <div class="tabs"><div class="tab"><span class="j">◀ HOW TO</span></div><div class="tab"><span class="j">SOUND ▶</span></div></div>
+      <div class="go"><span class="j">PLAY</span></div>
+      <div class="k cap">Press to start</div>
+    </div>
+  </div>
+</section>
+
+</div>
+</body>
+</html>

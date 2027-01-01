@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Prismlock icon options</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Space Grotesk", system-ui, sans-serif; background: #1d1f2b; color: #e8eaf6; padding: 32px 24px; }
+  h1 { font-size: 22px; margin-bottom: 6px; }
+  .intro { color: #9aa3d8; margin-bottom: 30px; max-width: 80ch; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 36px 28px; max-width: 1300px; }
+  h2 { font-size: 16px; margin-bottom: 4px; }
+  .note { color: #9aa3d8; font-size: 13px; line-height: 1.4; min-height: 56px; margin-bottom: 12px; }
+  .sizes { display: flex; align-items: flex-end; gap: 18px; }
+
+  /* The icon is drawn in a 100-unit box and scaled; --u is one unit. */
+  .icon { --u: 1.8px; width: calc(100 * var(--u)); height: calc(100 * var(--u)); border-radius: 22.4%; background: #E4DFD2; position: relative; overflow: hidden; flex: none; }
+  .md { --u: 0.6px; } .sm { --u: 0.29px; }
+  .icon > * { position: absolute; }
+  .scr { background: #12152B; border: calc(4.5 * var(--u)) solid #33333D; border-radius: calc(10 * var(--u)) calc(10 * var(--u)) calc(24 * var(--u)) calc(10 * var(--u)); }
+  .peg { width: calc(var(--s) * var(--u)); height: calc(var(--s) * var(--u)); border-radius: 18%; }
+  .r { background: #E83B3B; } .b { background: #3F7DE8; } .y { background: #F9D923; } .g { background: #3BB54A; }
+  .key { border-radius: 50%; background: #E83B3B; box-shadow: 0 calc(3 * var(--u)) 0 #C9C3B4; }
+  .row { display: flex; gap: calc(var(--gap) * var(--u)); }
+  .quad { display: grid; grid-template-columns: auto auto; gap: calc(var(--gap) * var(--u)); }
+  .at { left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); }
+  .center { display: flex; align-items: center; justify-content: center; }
+
+  .phone { margin-top: 16px; background: url() , linear-gradient(160deg, #3b4a7a, #1b1f3b); border-radius: 22px; padding: 16px; display: grid; grid-template-columns: repeat(4, 60px); gap: 16px 14px; width: max-content; }
+  .phone .icon { --u: 0.6px; }
+  .phone .other { width: 60px; height: 60px; border-radius: 22.4%; background: rgba(255,255,255,.18); }
+  .phone-label { color: #9aa3d8; font-size: 12px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<h1>Prismlock app icon: 5 simple options</h1>
+<p class="intro">Cream shell, dark bezelled screen with the bigger rounded bottom-right corner, flat peg colours. Each is shown large, at home-screen size, and at notification size. The rounded square is how iOS crops it. Click an option to see it on a mock home screen at the bottom.</p>
+
+<div class="grid" id="grid"></div>
+
+<div class="phone" id="phone"></div>
+<p class="phone-label" id="phone-label"></p>
+
+<template id="o1">
+  <div class="scr at center" style="--x:14;--y:14;--w:72;--h:72"><div class="quad" style="--gap:5">
+    <div class="peg r" style="--s:22"></div><div class="peg b" style="--s:22"></div><div class="peg y" style="--s:22"></div><div class="peg g" style="--s:22"></div>
+  </div></div>
+</template>
+
+<template id="o2">
+  <div class="scr at center" style="--x:10;--y:28;--w:80;--h:44"><div class="row" style="--gap:4">
+    <div class="peg r" style="--s:14"></div><div class="peg b" style="--s:14"></div><div class="peg y" style="--s:14"></div><div class="peg g" style="--s:14"></div>
+  </div></div>
+</template>
+
+<template id="o3">
+  <div class="scr at center" style="--x:18;--y:12;--w:64;--h:52"><div class="quad" style="--gap:4">
+    <div class="peg r" style="--s:15"></div><div class="peg b" style="--s:15"></div><div class="peg y" style="--s:15"></div><div class="peg g" style="--s:15"></div>
+  </div></div>
+  <div class="key at" style="--x:38;--y:70;--w:22;--h:22"></div>
+</template>
+
+<template id="o4">
+  <div class="at" style="--x:30;--y:10;--w:40;--h:40;border:calc(8*var(--u)) solid #33333D;border-bottom:none;border-radius:calc(20*var(--u)) calc(20*var(--u)) 0 0"></div>
+  <div class="scr at center" style="--x:16;--y:36;--w:68;--h:54"><div class="quad" style="--gap:4">
+    <div class="peg r" style="--s:16"></div><div class="peg b" style="--s:16"></div><div class="peg y" style="--s:16"></div><div class="peg g" style="--s:16"></div>
+  </div></div>
+</template>
+
+<template id="o5">
+  <div class="scr at center" style="--x:10;--y:24;--w:80;--h:52"><div class="row" style="--gap:4;align-items:center">
+    <div style="padding:calc(2*var(--u));border:calc(2*var(--u)) solid #FFD23F"><div class="peg r" style="--s:12"></div></div>
+    <div class="peg b" style="--s:12"></div><div class="peg y" style="--s:12"></div><div class="peg g" style="--s:12"></div>
+  </div></div>
+</template>
+
+<script>
+  const options = [
+    ['o1', '1. Screen', 'Just the screen and the four pegs in a square. The simplest one, and the clearest at every size.'],
+    ['o2', '2. Code row', 'A wide screen with one row of four pegs, like a single guess. Reads as "a code", but the pegs are smaller.'],
+    ['o3', '3. Handheld', 'Screen with pegs plus one red GO key below: the menu in miniature, cut down to one key.'],
+    ['o4', '4. Padlock', 'The screen becomes a padlock body with a shackle on top, for the "lock" in Prismlock.'],
+    ['o5', '5. Cursor', 'A row of pegs with the yellow selection box around the first, straight from the game board.'],
+  ];
+  const grid = document.getElementById('grid');
+  const icon = (id, cls) => { const d = document.createElement('div'); d.className = 'icon ' + cls; d.append(document.getElementById(id).content.cloneNode(true)); return d; };
+  function showOnPhone(id, title) {
+    const phone = document.getElementById('phone'); phone.innerHTML = '';
+    for (let i = 0; i < 12; i++) { if (i === 5) phone.append(icon(id, '')); else { const o = document.createElement('div'); o.className = 'other'; phone.append(o); } }
+    document.getElementById('phone-label').textContent = 'On a home screen: ' + title;
+  }
+  for (const [id, title, note] of options) {
+    const s = document.createElement('section');
+    s.innerHTML = `<h2>${title}</h2><p class="note">${note}</p>`;
+    const sizes = document.createElement('div'); sizes.className = 'sizes';
+    sizes.append(icon(id, ''), icon(id, 'md'), icon(id, 'sm'));
+    s.append(sizes); s.style.cursor = 'pointer';
+    s.onclick = () => showOnPhone(id, title);
+    grid.append(s);
+  }
+  showOnPhone('o1', options[0][1]);
+</script>
+</body>
+</html>

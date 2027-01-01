@@ -1,0 +1,14 @@
+# Only privacy-policy.html and support.html are published by GitHub Pages;
+# the rest of this repo is the Flutter app.
+exclude:
+  - README.md
+  - analysis_options.yaml
+  - pubspec.yaml
+  - pubspec.lock
+  - android/
+  - assets/
+  - docs/
+  - ios/
+  - lib/
+  - test/
+  - tool/
